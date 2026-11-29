@@ -1,25 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-    @php
-        $authUser = auth()->user();
-        $resolvedMenu = \App\Support\SidebarCache::findByRoute(request());
-        $canCreateFace = $authUser?->isSuperAdmin() || ($resolvedMenu && ($resolvedMenu['type'] === 'submenu'
-            ? $authUser?->hasSubMenuAccess($resolvedMenu['item'], 'create')
-            : $authUser?->hasMenuAccess($resolvedMenu['item'], 'create')));
-        $canEditFace = $authUser?->isSuperAdmin() || ($resolvedMenu && ($resolvedMenu['type'] === 'submenu'
-            ? $authUser?->hasSubMenuAccess($resolvedMenu['item'], 'edit')
-            : $authUser?->hasMenuAccess($resolvedMenu['item'], 'edit')));
-        $canDeleteFace = $authUser?->isSuperAdmin() || ($resolvedMenu && ($resolvedMenu['type'] === 'submenu'
-            ? $authUser?->hasSubMenuAccess($resolvedMenu['item'], 'delete')
-            : $authUser?->hasMenuAccess($resolvedMenu['item'], 'delete')));
-    @endphp
-
     <div
         id="pendaftaranMukaApp"
-        data-can-create="{{ $canCreateFace ? '1' : '0' }}"
-        data-can-edit="{{ $canEditFace ? '1' : '0' }}"
-        data-can-delete="{{ $canDeleteFace ? '1' : '0' }}">
+        data-can-edit="{{ auth()->user()?->canAccessRoute('edit') ? '1' : '0' }}"
+        data-can-delete="{{ auth()->user()?->canAccessRoute('delete') ? '1' : '0' }}">
 
         <x-page-header title="Pendaftaran Muka Murid">
             <x-slot:subtitle>

@@ -1,23 +1,14 @@
 @extends('layouts.app')
 
 @section('content')
-    @php
-        $authUser = auth()->user();
-        $resolvedMenu = \App\Support\SidebarCache::findByRoute(request());
-        $canCreateAbsen = $authUser?->isSuperAdmin() || ($resolvedMenu && ($resolvedMenu['type'] === 'submenu'
-            ? $authUser?->hasSubMenuAccess($resolvedMenu['item'], 'create')
-            : $authUser?->hasMenuAccess($resolvedMenu['item'], 'create')));
-        $isToday = $selectedDate === today()->toDateString();
-    @endphp
-
     <div
         id="absenMuridApp"
         data-school-id="{{ $selectedSchoolId }}"
         data-descriptors-url="{{ route('absensi-kbm.wajah.descriptors') }}"
         data-store-url="{{ route('absensi-kbm.wajah.store') }}"
         data-timezone="{{ config('app.timezone', 'Asia/Makassar') }}"
-        data-is-today="{{ $isToday ? '1' : '0' }}"
-        data-can-create="{{ $canCreateAbsen ? '1' : '0' }}">
+        data-is-today="{{ $selectedDate === today()->toDateString() ? '1' : '0' }}"
+        data-can-create="{{ auth()->user()?->canAccessRoute('create') ? '1' : '0' }}">
 
         <x-page-header title="Absen Murid (Face Recognition)">
             <x-slot:subtitle>

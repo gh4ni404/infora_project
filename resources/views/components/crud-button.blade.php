@@ -9,22 +9,7 @@
     'type' => 'button',
 ])
 @php
-    $user = auth()->user();
-    $hasAccess = false;
-
-    // Evaluasi akses dengan efisien (Short-circuit evaluation)
-    if ($user) {
-        if ($user->isSuperAdmin()) {
-            $hasAccess = true;
-        } else {
-            $resolved = \App\Support\SidebarCache::findByRoute(request());
-            if ($resolved) {
-                $hasAccess = $resolved['type'] === 'submenu' 
-                    ? $user->hasSubMenuAccess($resolved['item'], $action) 
-                    : $user->hasMenuAccess($resolved['item'], $action);
-            }
-        }
-    }
+    $hasAccess = (bool) auth()->user()?->canAccessRoute($action);
 
     // Pemetaan warna konsisten dengan DESIGN.md
     $styles = [

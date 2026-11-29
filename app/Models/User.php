@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\SidebarCache;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Http\Request;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -253,5 +255,25 @@ class User extends Authenticatable
         }
 
         return false;
+    }
+
+    /**
+     * Periksa apakah pengguna memiliki izin untuk aksi tertentu pada rute saat ini.
+     */
+    public function canAccessRoute(string $action = 'view', ?Request $request = null): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        $resolved = SidebarCache::findByRoute($request ?? request());
+
+        if (! $resolved) {
+            return false;
+        }
+
+        return $resolved['type'] === 'submenu'
+            ? $this->hasSubMenuAccess($resolved['item'], $action)
+            : $this->hasMenuAccess($resolved['item'], $action);
     }
 }

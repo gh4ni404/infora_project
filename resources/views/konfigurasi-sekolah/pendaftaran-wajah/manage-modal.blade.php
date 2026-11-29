@@ -23,12 +23,13 @@
                 </div>
             </div>
 
-            @if ($canCreateFace)
-                <button type="button" class="btn-primary" id="btnAddSampleFromManage">
-                    <x-icon name="camera" size="16" />
-                    <span>Tambah Sampel</span>
-                </button>
-            @endif
+            <x-crud-button
+                action="create"
+                id="btnAddSampleFromManage"
+                icon="camera"
+                text="Tambah Sampel"
+                title="Tambah sampel wajah baru"
+            />
         </div>
     </div>
 
