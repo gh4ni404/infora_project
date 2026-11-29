@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\FaceRecognition;
+namespace App\Http\Requests\KonfigurasiSekolah;
 
 use App\Http\Requests\Concerns\ResolvesSingleSchoolInput;
 use App\Models\MuridFaceProfile;

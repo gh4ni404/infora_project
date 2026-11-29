@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\AbsensiKbm;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\FaceRecognition\StoreAbsenMuridRequest;
+use App\Http\Requests\AbsensiKbm\StoreAbsenMuridRequest;
 use App\Models\AbsensiMurid;
 use App\Models\Kelas;
 use App\Models\Murid;

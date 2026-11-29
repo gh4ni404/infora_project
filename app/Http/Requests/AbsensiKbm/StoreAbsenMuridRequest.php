@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\FaceRecognition;
+namespace App\Http\Requests\AbsensiKbm;
 
 use App\Http\Requests\Concerns\ResolvesSingleSchoolInput;
 use App\Support\ImageUploader;

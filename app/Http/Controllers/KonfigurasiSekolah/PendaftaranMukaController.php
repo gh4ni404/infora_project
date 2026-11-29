@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\KonfigurasiSekolah;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\FaceRecognition\StoreFaceRegistrationRequest;
+use App\Http\Requests\KonfigurasiSekolah\StoreFaceRegistrationRequest;
 use App\Models\Kelas;
 use App\Models\Murid;
 use App\Models\MuridFaceProfile;
