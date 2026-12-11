@@ -24,6 +24,12 @@ return [
     ],
 
     'icons' => [
+        [
+            'name' => 'qr-code',
+            'label' => 'Kode QR / Absensi',
+            'category' => 'data',
+            'keywords' => 'qr kode scan pemindai absensi kehadiran kartu murid',
+        ],
         // Navigasi dan Tampilan
         [
             'name' => 'compass',

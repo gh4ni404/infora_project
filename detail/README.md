@@ -40,6 +40,7 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 31. [Pendaftaran Wajah & Absensi Murid Berbasis Face Recognition](#-31-pendaftaran-wajah--absensi-murid-berbasis-face-recognition)
 32. [Mode Sekolah Tunggal (`1 Sekolah = 1 Database`), MariaDB Tuning & CLI Operasional](#-32-mode-sekolah-tunggal-1-sekolah--1-database-mariadb-tuning--cli-operasional)
 33. [Pelacakan Progres Pengembangan Realtime & Standardisasi Rute `.index`](#-33-pelacakan-progres-pengembangan-realtime--standardisasi-rute-index)
+34. [Absensi QR Harian dan Per Jam Pelajaran](#34-absensi-qr-harian-dan-per-jam-pelajaran)
 
 ---
 
@@ -508,6 +509,15 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 - **Progres Fitur Terukur (`menus` & `sub_menus`):** Penambahan kolom `dev_progress`, `dev_stage`, `dev_note`, dan `dev_version`, trait `TracksDevelopmentProgress` & `ValidatesDevelopmentProgress`, serta partial `dev-progress-fields.blade.php`.
 - **Polling Status Realtime:** `UnderDevelopmentController::status()` (`GET /system/under-development/status`) menyediakan pembaruan progres fitur secara langsung pada tampilan `resources/views/system/under-development.blade.php`, diuji di [`tests/Feature/System/UnderDevelopmentTest.php`](../tests/Feature/System/UnderDevelopmentTest.php).
 - **Konvensi Rute `.index`:** Eliminasi 10 rute duplikat `*/semua` dan penyeragaman rute index non-resource di `routes/web.php` menjadi konvensi standar `.index` (`system.referensi.index`, `sistem.user.index`, `konfigurasi-sekolah.tahun-ajaran.index`, `backup-restore.index`, `pendaftaran_muka.index`, `absen_murid.index`).
+
+---
+
+### 34. Absensi QR Harian dan Per Jam Pelajaran
+- **Pendaftaran:** Pada `konfigurasi-sekolah.regis-qr.index`, pilih murid aktif yang sudah ada, lalu unduh kartu QR PNG. Pembuatan ulang menonaktifkan QR lama; pencabutan kode menjaga data murid dan riwayat absensi.
+- **Pemindaian:** `absensi-kbm.qrscan.index` menerima kamera dan scanner USB. Kamera memerlukan izin browser serta HTTPS atau localhost. Pilih mode harian masuk/pulang, atau buat sesi pelajaran dari kelas, mata pelajaran, tanggal, dan rentang jam yang ditentukan.
+- **Kehadiran Pelajaran:** QR hanya diterima untuk anggota kelas pada rentang waktu sesi. Satu murid hanya dicatat sekali per sesi; sesi berikutnya menerima QR yang sama. Kehadiran harian memakai tabel yang sama dengan absensi wajah.
+- **Suara:** Nama murid disebutkan setelah server berhasil menyimpan kehadiran. Pengumuman diantrekan untuk setiap murid; scan berulang tidak mengulang suara. Tombol Tes Suara tersedia untuk memeriksa dukungan perangkat.
+- **Pengujian:** [QrRegistrationTest](../tests/Feature/QrRegistrationTest.php), [QrAttendanceTest](../tests/Feature/QrAttendanceTest.php), dan [VoiceGreeter](../tests/Unit/VoiceGreeter.test.js).
 
 ---
 

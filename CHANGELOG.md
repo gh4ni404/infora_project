@@ -8,6 +8,13 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 ## [Unreleased]
 
+### Added (Absensi QR Harian dan Per Jam Pelajaran)
+- Pendaftaran QR dari data murid aktif pada `konfigurasi-sekolah.regis-qr.index`, dengan unduhan kartu PNG, pembuatan ulang, dan pencabutan kode.
+- Kiosk `absensi-kbm.qrscan.index` mendukung kamera dan scanner USB, absensi masuk/pulang harian, serta sesi kelas dan mata pelajaran dengan batas waktu pemindaian.
+- Kehadiran yang baru berhasil dicatat menyebutkan nama murid dalam Bahasa Indonesia. Scan berulang tidak menambah catatan atau mengulang pengumuman.
+- QR yang dicabut, murid nonaktif, akses tanpa izin, dan sesi dari kelas lain ditolak. Absensi harian memakai catatan yang sama dengan absensi wajah.
+- Validasi: 77 tes fitur terkait dan 3 tes suara lulus; aset QR dibangun melalui Vite.
+
 ### Changed dan Refactored (Aturan Proyek, Integritas Pengaturan & Pemulihan Cadangan)
 - **Tooling Pengembangan Docker:** Konfigurasi MCP OpenCode, instruksi agen, dokumentasi, dan contoh scaffolding pada halaman Dalam Pengembangan memakai helper `./dev`.
 - **Peningkatan Scaffolding Generator (`UnderDevelopmentController`):**

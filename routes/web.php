@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\AbsensiKbm\AbsenMuridController;
+use App\Http\Controllers\AbsensiKbm\QrScanController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KonfigurasiSekolah\KalenderAkademikController;
 use App\Http\Controllers\KonfigurasiSekolah\PendaftaranMukaController;
+use App\Http\Controllers\KonfigurasiSekolah\PendaftaranQrController;
 use App\Http\Controllers\KonfigurasiSekolah\TahunAjaranController;
 use App\Http\Controllers\Master\GtkController;
 use App\Http\Controllers\Master\JurusanController;
@@ -147,6 +149,13 @@ Route::middleware(['auth', 'super_admin'])->group(function () {
         Route::get('/regis-wajah/{murid}', [PendaftaranMukaController::class, 'show'])->name('regis-wajah.show');
         Route::patch('/regis-wajah/{faceProfile}/toggle-status', [PendaftaranMukaController::class, 'toggleStatus'])->name('regis-wajah.toggle-status');
         Route::delete('/regis-wajah/{faceProfile}', [PendaftaranMukaController::class, 'destroy'])->name('regis-wajah.destroy');
+
+        // Pendaftaran QR Murid
+        Route::get('/regis-qr', [PendaftaranQrController::class, 'index'])->name('regis-qr.index');
+        Route::post('/regis-qr', [PendaftaranQrController::class, 'store'])->name('regis-qr.store');
+        Route::get('/regis-qr/{murid}', [PendaftaranQrController::class, 'show'])->name('regis-qr.show');
+        Route::patch('/regis-qr/{murid}', [PendaftaranQrController::class, 'update'])->name('regis-qr.update');
+        Route::delete('/regis-qr/{murid}', [PendaftaranQrController::class, 'destroy'])->name('regis-qr.destroy');
     });
 
     // Master Wilayah Administratif
@@ -173,11 +182,15 @@ Route::middleware(['auth', 'super_admin'])->group(function () {
     Route::delete('/backup-restore/all', [BackupRestoreController::class, 'destroyAll'])->name('backup-restore.destroy-all');
     Route::delete('/backup-restore/{filename}', [BackupRestoreController::class, 'destroy'])->name('backup-restore.destroy');
 
-    // Face Recognition - Absen Murid (Kiosk & Rekap Harian)
+    // Absensi Murid: Wajah, QR Harian, dan Sesi Pelajaran
     Route::prefix('absensi-kbm')->name('absensi-kbm.')->group(function () {
         Route::get('/wajah', [AbsenMuridController::class, 'index'])->name('wajah.index');
         Route::get('/wajah/descriptors', [AbsenMuridController::class, 'descriptors'])->name('wajah.descriptors');
         Route::post('/wajah', [AbsenMuridController::class, 'store'])->name('wajah.store');
         Route::delete('/wajah/{absensi}', [AbsenMuridController::class, 'destroy'])->name('wajah.destroy');
+
+        Route::get('/qrscan', [QrScanController::class, 'index'])->name('qrscan.index');
+        Route::post('/qrscan', [QrScanController::class, 'store'])->name('qrscan.store');
+        Route::post('/qrscan/sesi', [QrScanController::class, 'storeSession'])->name('qrscan.sesi.store');
     });
 });

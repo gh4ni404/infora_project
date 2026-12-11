@@ -4995,6 +4995,19 @@ body.modal-open {
     margin-bottom: 1.5rem;
 }
 
+.code-image {
+    display: block;
+    width: 100%;
+    max-width: 22rem;
+    margin: 1rem auto;
+    border: 1px solid var(--infora-border);
+    border-radius: 0.75rem;
+}
+
+.code-image.hidden {
+    display: none;
+}
+
 @media (max-width: 1024px) {
     .kiosk-grid {
         grid-template-columns: 1fr;

@@ -11,6 +11,8 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/face-registration.js',
                 'resources/js/absen-murid.js',
+                'resources/js/qr-registration.js',
+                'resources/js/qr-attendance.js',
             ],
             refresh: true,
             fonts: [

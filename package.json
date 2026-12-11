@@ -18,6 +18,8 @@
         "@rolldown/binding-linux-x64-gnu": "^1.2.7"
     },
     "dependencies": {
-        "@vladmandic/face-api": "^1.7.15"
+        "@vladmandic/face-api": "^1.7.15",
+        "qr-scanner": "^1.4.2",
+        "qrcode": "^1.5.4"
     }
 }

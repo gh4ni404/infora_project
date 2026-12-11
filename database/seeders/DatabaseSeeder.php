@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             SystemMenuSeeder::class,
+            QrAttendanceMenuSeeder::class,
             MenuAccessTemplateSeeder::class,
             ProvinsiSeeder::class,
             KabupatenSeeder::class,

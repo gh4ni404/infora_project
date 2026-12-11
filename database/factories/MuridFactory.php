@@ -7,12 +7,18 @@ use App\Models\Murid;
 use App\Models\School;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Murid>
  */
 class MuridFactory extends Factory
 {
+    public function denganQr(): static
+    {
+        return $this->state(fn () => ['qr_token' => Str::random(48), 'qr_registered_at' => now()]);
+    }
+
     protected $model = Murid::class;
 
     /**

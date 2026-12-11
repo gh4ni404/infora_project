@@ -230,6 +230,14 @@ erDiagram
 16. `accreditation_evidences`: Dokumen bukti fisik terhubung ke butir standar akreditasi.
 17. `murid_face_profiles` & `absensi_murids`: Sampel descriptor wajah peserta didik serta catatan kehadiran kiosk berbasis skor kemiripan (`match_score`).
 18. `system_settings`: Penyimpanan pasangan `setting_key` / `setting_value` ringan untuk konfigurasi lokal aplikasi. `setting_key` memakai index biasa tanpa constraint unique. Penyimpanan lewat `SystemSetting::setValue()` memakai lock per kunci untuk menyerialkan penulisan aplikasi; SQL langsung dan restore tetap dapat memuat duplikasi.
+19. `sesi_absensi_murids`: Sesi pemindaian per kelas, mata pelajaran, tanggal, dan jam mulai/selesai. Menggunakan data kelas dan mata pelajaran yang sudah ada.
+20. `absensi_pelajaran_murids`: Kehadiran murid per sesi. Penulisan QR diserialkan dengan lock per murid untuk mencegah catatan ganda tanpa menambah constraint unique.
+
+### Absensi QR
+- `murids.qr_token` dan `qr_registered_at` menyimpan pendaftaran QR; token disembunyikan dari serialisasi umum. Kartu dibuat di browser menggunakan `qrcode`, dan kamera dibaca melalui `qr-scanner`.
+- Pendaftaran mengikuti `konfigurasi-sekolah.regis-qr.*`; kiosk dan sesi mengikuti `absensi-kbm.qrscan.*`. Seeder `QrAttendanceMenuSeeder` mengaktifkan item menu yang sudah terdaftar tanpa mengganti identitas atau hak aksesnya.
+- Absensi harian menggunakan `absensi_murids`, sehingga scan wajah dan QR berbagi catatan hari yang sama. Kehadiran pelajaran terkait sesi dan divalidasi terhadap kelas serta rentang waktu.
+- `VoiceGreeter` dipakai bersama oleh kiosk wajah dan QR. Kiosk QR mengantrekan penyebutan nama setelah respons berhasil dan mengabaikan pengumuman untuk scan yang sudah tercatat.
 
 ---
 

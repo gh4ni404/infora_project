@@ -56,7 +56,12 @@ class Murid extends Model
         'foto_path',
         'status',
         'is_active',
+        'qr_token',
+        'qr_registered_at',
     ];
+
+    /** @var list<string> */
+    protected $hidden = ['qr_token'];
 
     /**
      * Tipe casting atribut model.
@@ -75,6 +80,7 @@ class Murid extends Model
             'kelurahan_id' => 'integer',
             'tanggal_lahir' => 'date',
             'is_active' => 'boolean',
+            'qr_registered_at' => 'datetime',
         ];
     }
 

@@ -26,6 +26,7 @@
 - [x] Layanan Universal Spreadsheet (`SpreadsheetService`) & Impor / Ekspor Excel Data GTK via `<x-crud-button>`
 - [x] Master Data Murid (Peserta Didik), Validasi Khusus Kemenag NISM (18-digit) & NISN (10-digit), UI Validasi Bebas Browser Bubble, Sinkronisasi Akun Otomatis & Foto Profil Dual-Way
 - [x] Pendaftaran Wajah & Absensi Murid Berbasis Face Recognition (`PendaftaranMukaController`, `AbsenMuridController`, `MuridFaceProfile`, `AbsensiMurid`)
+- [x] Pendaftaran QR Murid, Unduhan Kartu PNG, Pemindaian Kamera/USB, Absensi Harian dan Per Jam Pelajaran, serta Suara Penyebutan Nama
 - [x] Mode Sekolah Tunggal (`1 Sekolah = 1 Database`), MariaDB Tuning, Backup Ringan Non-Wilayah & CLI Operasional (`infora:setup-school`, `infora:init-school`, `infora:prune-attendance-photos`)
 - [x] Pelacakan Progres Pengembangan Realtime (`UnderDevelopmentController::status()`, `TracksDevelopmentProgress`) & Standardisasi Rute `.index`
 - [x] Ekosistem 27 Anonymous Blade Components dan Test Suite **496 Tests Lulus 100% (2.319 Assertions)**
