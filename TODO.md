@@ -112,7 +112,7 @@
     - [x] Halaman Placeholder "Fitur Dalam Pengembangan" dan Dynamic Navigation Fallback:
       - [x] Eliminasi tautan mati (`href="#"`) di sidebar untuk menu/sub-menu tanpa rute terdaftar.
       - [x] Fallback otomatis model `Menu` dan `SubMenu` ke rute `system.under-development?type={menu|submenu}&id={id}` jika rute belum diimplementasikan di `routes/web.php`.
-      - [x] Controller `UnderDevelopmentController` dan View `resources/views/system/under-development.blade.php` dengan breadcrumb hierarki, kartu status, dan developer scaffolding blueprint (`php artisan make:controller ...`).
+      - [x] Controller `UnderDevelopmentController` dan View `resources/views/system/under-development.blade.php` dengan breadcrumb hierarki, kartu status, dan developer scaffolding blueprint (`./dev artisan make:controller ...`).
       - [x] Preservasi state aktif sidebar (accordion induk tetap terbuka dan item disorot aktif saat berada di halaman placeholder).
     - [x] Automated Pest test suite (total 59 tests lulus 100%, 261 assertions).
 - [x] **2.4. Tata Kelola Menu Akses dan Dynamic Role Templates (User-Centric Granular Permissions)**

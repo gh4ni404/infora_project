@@ -51,7 +51,7 @@ test('super admin can access under-development page for a submenu without regist
     $response->assertSee('Status Fitur: Dalam Tahap Pengembangan');
     $response->assertSee('unregistered.dummy.submenu');
     $response->assertSee('/unregistered/dummy/submenu');
-    $response->assertSee('php artisan make:controller');
+    $response->assertSee('./dev artisan make:controller');
 });
 
 test('super admin can access under-development page for a menu without registered route', function () {
@@ -133,7 +133,7 @@ test('non superadmin user with menu permission can access under-development page
     $response->assertSee('Absensi KBM');
     $response->assertSee('Fitur Sedang Dalam Tahap Persiapan');
     $response->assertSee('Segera Hadir');
-    $response->assertDontSee('php artisan make:controller');
+    $response->assertDontSee('./dev artisan make:controller');
     $response->assertDontSee('Edit Konfigurasi Menu');
     $response->assertDontSee('Panduan Developer');
 });
@@ -406,7 +406,7 @@ test('under-development page suggests namespaced controller path for dotted rout
         ->get(route('system.under-development', ['type' => 'submenu', 'id' => $subMenu->id]));
 
     $response->assertOk();
-    $response->assertSee('php artisan make:controller Akademik/JurnalKbmController');
+    $response->assertSee('./dev artisan make:controller Akademik/JurnalKbmController');
     $response->assertSee("Route::get('/akademik/jurnal-kbm', [JurnalKbmController::class, 'index'])->name('akademik.jurnal-kbm');");
 });
 

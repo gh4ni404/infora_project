@@ -28,7 +28,7 @@ Each aspect of the project is documented in dedicated, complementary files:
 3. **When Architecture or Design Standards Change:**
    - Update related specifications in `detail/DESIGN.md` and ensure synchronization with rules stored in `.agents/rules/`.
 4. **Testing Verification:**
-   - Every new feature must be accompanied by Pest feature tests in `tests/Feature/` and confirmed 100% passing via `./dev test` before marking tasks as completed in documentation.
+   - Behavior changes need meaningful Pest feature tests and the affected tests must pass via `./dev test --compact <path>` before marking tasks complete. Copy, styling, layout, and documentation-only changes do not require new tests or a full-suite run.
 
 ---
 
@@ -37,4 +37,4 @@ Each aspect of the project is documented in dedicated, complementary files:
    - All cross-document links, code references, or file citations in repository documentation files (`docs/`, `detail/`, `CHANGELOG.md`, `README.md`, `TODO.md`) **MUST** use clean, portable relative markdown links (e.g., `../resources/js/infora-wilayah.js`, `COMPONENTS.md#section-6`, `tests/Feature/...`).
 2. **Strict Prohibition of Local Machine Absolute URIs:**
    - Never write machine-specific local URIs (such as `file:///home/...`, `C:\Users\...`, or developer-specific workstation absolute paths) into any repository document.
-   - Clickable `file:///...` links are strictly reserved for AI assistant IDE chat responses and must never be committed to Git.
+   - Chat file references follow the host application's rendering rules; do not copy workstation-specific links into repository documents.

@@ -2,6 +2,8 @@
 
 Aturan ini mengikat seluruh eksekusi perintah pengembang (*development tooling*) dalam proyek INFORA sesuai dengan skrip helper container Docker di root proyek.
 
+Dokumen ini adalah sumber aturan utama untuk tooling. Contoh dalam `AGENTS.md`, aturan domain, dan `commit_rules.md` harus mengikuti helper yang sama. Perintah PHP di dalam kode aplikasi atau container bukan instruksi menjalankan tooling di host.
+
 ---
 
 ## 1. Larangan Eksekusi CLI Langsung pada Host
@@ -37,3 +39,11 @@ Aturan ini mengikat seluruh eksekusi perintah pengembang (*development tooling*)
    - Ini mencegah timbulnya konflik kepemilikan file (`permission denied` oleh user `root:root`) pada direktori `storage/` dan `bootstrap/cache/`.
 2. **Auto-fallback Container:**
    - Helper secara otomatis mendeteksi apakah container sedang berjalan (`docker compose ps`). Jika belum aktif, skrip akan melakukan `docker compose run --rm` secara transparan.
+
+## 4. Pemeriksaan Terarah
+- Periksa versi dengan `./dev composer show --direct`.
+- Buat file Laravel dengan `./dev artisan make:<jenis> ... --no-interaction`.
+- Jalankan test terkait dengan `./dev test --compact <path>`.
+- Setelah mengubah PHP, jalankan `./dev pint --dirty --format agent`.
+- Untuk perubahan dokumentasi atau tampilan saja, tidak perlu menambah test atau menjalankan seluruh suite.
+- `./dev fresh` hanya untuk database pengujian terisolasi atau ketika pengguna secara eksplisit meminta reset database kerja.

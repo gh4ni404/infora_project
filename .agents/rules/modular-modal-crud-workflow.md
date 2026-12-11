@@ -60,7 +60,7 @@ This rule governs all administrative module development in INFORA in accordance 
    - Modals must unconditionally exist in the DOM so that client-side JavaScript lookups (`document.getElementById`, form reset, event binding) never fail or encounter `null` references.
 2. **Layered Access Control (Do Not Hide Modal Markup):**
    - Action trigger button visibility is controlled by `<x-crud-button>` or fine-grained UI permission checks.
-   - Authoritative mutation protection is strictly enforced on the backend via middleware (`SuperAdminMiddleware`, `RoleMiddleware`), Form Requests, and Model Policies.
+   - Authoritative mutation protection follows [http.md](../../.ai/rules/http.md): `SuperAdminMiddleware`, the User permission helpers, and controller school ownership checks. Form Requests validate inputs; do not introduce Policies, Gates, or an additional role middleware.
    - Exception: Only platform-level root maintenance operations (such as global bulk synchronization of administrator accounts or full system wipes) may conditionally gate the modal inclusion itself with `@if ($user?->isSuperAdmin())`.
 3. **Flexible Modal Header Rendering:**
    - The `<x-modal>` component automatically hides the `.modal-header` container when `$title` and `$subtitle` are null or empty (`@if ($title || $subtitle)`). Leverage this for centered confirmation dialogs or custom card modals without leaving an unwanted empty header bar or top divider border.

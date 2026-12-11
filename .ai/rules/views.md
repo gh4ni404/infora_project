@@ -39,6 +39,6 @@ When implementing cascading administrative region selects (Provinsi -> Kabupaten
 - **Strict No Overengineering**: When fixing script loading or timing issues, do NOT create new architectural layers, polling loops (`setTimeout`), or library-level auto-init functions. Keep fixes localized and minimal by placing the standard component/library call in its proper lifecycle hook.
 
 ## Modal Template DOM Invariant
-Always keep standard CRUD modal templates (`create`, `edit`, `delete`) rendered in the DOM. Do not wrap `@include` modal directives inside `@if ($user?->isSuperAdmin())`. Access control is governed by button triggers (`<x-crud-button>`) and backend middleware/policies.
+Always keep standard CRUD modal templates (`create`, `edit`, `delete`) rendered in the DOM. Do not wrap `@include` modal directives inside `@if ($user?->isSuperAdmin())`. Button triggers (`<x-crud-button>`) control visibility; backend middleware and school ownership checks enforce authorization as specified in [http.md](http.md).
 
 

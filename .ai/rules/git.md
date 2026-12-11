@@ -9,7 +9,7 @@ Before creating or staging any git commit, strictly follow the repository guidel
 
 ## Core Invariants
 1. **Commit Message Language**: All commit messages must be written in **Bahasa Indonesia**. Never mix English unless using technical terms that have no Indonesian equivalent (e.g., `fix`, `refactor`, class names).
-2. **Conventional Commits**: Use the format `<type>(<scope>): <summary>`.
+2. **Conventional Commits**: Use `<type>(<scope>): <summary>` or `<type>: <summary>`; scope is optional as defined in `commit_rules.md`.
    - Allowed types: `feat`, `fix`, `refactor`, `style`, `test`, `docs`, `chore`, `perf`, `build`.
 3. **Subject Line Length**: The subject line must not exceed **±72 characters**.
 4. **Imperative Verb in Base Form**: The summary must start with a base imperative Indonesian verb: `tambah`, `hapus`, `perbaiki`, `ubah`, `pindahkan`, `perbarui`, `ganti`, `bersihkan`.

@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
+use RuntimeException;
 
 class SidebarCache
 {
@@ -235,8 +236,12 @@ class SidebarCache
      */
     public static function flushGlobal(): void
     {
-        $current = (int) Cache::get(self::VERSION_KEY, 1);
-        Cache::forever(self::VERSION_KEY, $current + 1);
+        Cache::lock(self::VERSION_KEY.'_lock', 10)->block(5, function (): void {
+            $current = (int) Cache::get(self::VERSION_KEY, 1);
+            if (! Cache::forever(self::VERSION_KEY, $current + 1)) {
+                throw new RuntimeException('Versi cache sidebar gagal diperbarui.');
+            }
+        });
     }
 
     /**

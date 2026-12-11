@@ -1362,7 +1362,7 @@ Jika Anda ingin menambahkan atau memodifikasi komponen di repositori INFORA:
 - Simpan berkas baru di `resources/views/components/{nama-komponen}.blade.php`.
 - Gunakan perintah Artisan:
   ```bash
-  php artisan make:component nama-komponen --view --no-interaction
+  ./dev artisan make:component nama-komponen --view --no-interaction
   ```
 
 ### 2. Standar Props dan Error Handling
@@ -1392,11 +1392,11 @@ test('tab-pills renders wrapper with tablist role and accessible label', functio
 
 Jalankan pengujian menggunakan:
 ```bash
-php artisan test --filter=BladeComponentsTest
+./dev test --filter=BladeComponentsTest
 ```
 
 ### 4. Standar Pemformatan Kode
 Pastikan kode selalu lolos linting Laravel Pint sebelum membuat commit / pull request:
 ```bash
-vendor/bin/pint --dirty --format agent
+./dev pint --dirty --format agent
 ```

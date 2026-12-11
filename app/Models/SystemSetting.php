@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class SystemSetting extends Model
 {
@@ -31,9 +32,12 @@ class SystemSetting extends Model
      */
     public static function setValue(string $key, ?string $value): self
     {
-        return static::query()->updateOrCreate(
-            ['setting_key' => $key],
-            ['setting_value' => $value]
+        return Cache::lock('infora_system_setting_'.hash('sha256', $key), 10)->block(
+            5,
+            fn (): self => static::query()->updateOrCreate(
+                ['setting_key' => $key],
+                ['setting_value' => $value]
+            )
         );
     }
 }

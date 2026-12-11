@@ -2,6 +2,8 @@
 
 Aturan ini mengikat seluruh penulisan pesan commit Git di repositori INFORA sesuai panduan resmi di `commit_rules.md` dan riwayat commit aktif.
 
+Sumber aturan utama adalah [commit_rules.md](../../commit_rules.md). Tooling mengikuti [docker-dev-command-runner.md](docker-dev-command-runner.md).
+
 ---
 
 ## 1. Bahasa & Format Pesan
@@ -13,7 +15,7 @@ Aturan ini mengikat seluruh penulisan pesan commit Git di repositori INFORA sesu
    <type>(<scope>): <ringkasan>
    ```
    - `<type>`: jenis perubahan (lihat tabel di bawah).
-   - `<scope>`: modul atau komponen yang disentuh (misal: `sekolah`, `jurusan`, `wilayah`, `rules`, `sidebar`, `components`, `migration`, `seed`, `route`).
+   - `<scope>`: opsional; modul atau komponen yang disentuh (misal: `sekolah`, `jurusan`, `wilayah`, `rules`, `sidebar`, `components`, `migration`, `seed`, `route`). Tanpa scope gunakan `<type>: <ringkasan>`.
    - `<ringkasan>`: kalimat pendek imperatif, maksimal **±72 karakter**, dan **tidak berakhiran titik**.
 
 ---
@@ -46,16 +48,16 @@ Aturan ini mengikat seluruh penulisan pesan commit Git di repositori INFORA sesu
 ## 4. Prinsip Pemisahan Komit (Atomic Commits)
 - Dilarang menggabungkan banyak perubahan yang tidak berhubungan dalam satu commit.
 - Terapkan prinsip **satu commit = satu tujuan logis**:
-  - Pisahkan perapian formatting (`style`) dari penambahan fitur (`feat`).
-  - Pisahkan migrasi/skema database (`chore` / `feat`) dari logic antarmuka.
+  - Pisahkan perapian formatting yang tidak berhubungan dari penambahan fitur.
+  - Migration, test, dan logic untuk tujuan fitur yang sama boleh berada dalam satu commit yang koheren.
 
 ---
 
 ## 5. Protokol Wajib Sebelum Menjalankan Commit
 1. **Pemeriksaan Linter & Code Style:**
-   - Jalankan `./dev pint` (atau `.\dev.ps1 pint`).
+   - Untuk perubahan PHP, jalankan `./dev pint --dirty --format agent` (atau `.\dev.ps1 pint --dirty --format agent`).
 2. **Verifikasi Test Suite:**
-   - Jalankan `./dev test` (atau `.\dev.ps1 test`).
+   - Untuk perubahan perilaku, jalankan test terkait dengan `./dev test --compact <path>` (atau `.\dev.ps1 test --compact <path>`). Dokumentasi, copy, styling, dan layout saja tidak memerlukan seluruh suite.
 3. **Pemeriksaan Status File:**
    - Jalankan `git status` dan `git diff` untuk memastikan tidak ada berkas yang tidak diinginkan terbawa.
 4. **Proteksi File Rahasia:**

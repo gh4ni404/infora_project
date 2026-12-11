@@ -107,7 +107,7 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 
 ### 🗂️ 9. Sistem Navigasi Berbasis Data dan Menu Dasar Bawaan Sistem (Bootstrap Baseline)
 - **Hierarki Navigasi Dinamis (Modul ➔ Menu ➔ Sub-Menu):** Seluruh navigasi sidebar tidak lagi di-hardcode secara statis di template Blade, melainkan terstruktur secara dinamis di basis data.
-- **Menu Dasar Bawaan Sistem (Bootstrap Baseline):** Sistem diawali dengan menu dasar bawaan/seeded di bawah modul "Pengaturan Sistem" (**Modul**, **Menu**, **Sub-Menu**, dan **Backup dan Restore**). Menu-menu inilah yang menjadi pintu gerbang utama untuk mengelola navigasi serta memulihkan data sistem lama secara instan saat pertama kali instalasi baru dijalankan (`php artisan migrate:fresh --seed`).
+- **Menu Dasar Bawaan Sistem (Bootstrap Baseline):** Sistem diawali dengan menu dasar bawaan/seeded di bawah modul "Pengaturan Sistem" (**Modul**, **Menu**, **Sub-Menu**, dan **Backup dan Restore**). Menu-menu inilah yang menjadi pintu gerbang utama untuk mengelola navigasi serta memulihkan data sistem lama secara instan saat pertama kali instalasi baru dijalankan (`./dev fresh`).
 - **Pemisah Modul Classic Minimalist:** Label modul berfungsi sebagai pemisah kategori yang rapi dan elegan (`.menu-category-label` dengan garis pembatas tipis atas dan tipografi uppercase) tanpa memerlukan ikon modul yang berlebihan.
 - **Seksi Pengguna dan Dropup Popover di Sidebar Footer:** Profil akun pengguna dan aksi logout ditempatkan di bagian bawah sidebar (`.sidebar-footer`) menggunakan kartu interaktif (`.user-card-button`) yang memunculkan popover menu melayang ke atas (*dropup*) berisi Pengaturan Profile, Ubah Password, Bantuan, dan Keluar.
 - **Interaktivitas Sidebar Modern dan Anchored Transition:**
@@ -138,7 +138,7 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 - **Eliminasi Tautan Mati (`href="#"`):** Seluruh item menu dan sub-menu yang dibuat oleh Super Admin namun belum memiliki rute implementasi aktif di `routes/web.php` tidak lagi menjadi link mati yang tidak responsif.
 - **Dynamic Fallback Otomatis:** Model `Menu` dan `SubMenu` secara otomatis mengarahkan klik navigasi ke rute terpusat `/system/under-development?type={menu|submenu}&id={id}`.
 - **Halaman Antarmuka Profesional dan Informatif:** Menyajikan halaman bertema Infora yang elegan dengan breadcrumb hierarki navigasi (`MODUL ➔ MENU ➔ SUB-MENU`), status visibilitas, dan kartu detail entitas.
-- **Blueprint dan Scaffolding Developer:** Menampilkan panduan instan bagi pengembang untuk mengaktifkan fitur tersebut, mencakup contoh baris kode registrasi di `routes/web.php` dan perintah CLI `php artisan make:controller ...`.
+- **Blueprint dan Scaffolding Developer:** Menampilkan panduan instan bagi pengembang untuk mengaktifkan fitur tersebut, mencakup contoh baris kode registrasi di `routes/web.php` dan perintah CLI `./dev artisan make:controller ...`.
 - **Preservasi Status Aktif Sidebar:** Saat berada di halaman placeholder, accordion menu induk tetap terbuka dan item sub-menu bersangkutan disorot aktif secara visual.
 
 ---
@@ -491,7 +491,7 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 
 ### 📸 31. Pendaftaran Wajah & Absensi Murid Berbasis Face Recognition
 - **Pendaftaran Wajah (`pendaftaran_muka.index`):** `PendaftaranMukaController` dan model `MuridFaceProfile` mengelola sampel foto & vektor *face descriptor* murid secara aktif dengan kartu KPI kesiapan per rombel.
-- **Kiosk Absensi & Rekap Harian (`absen_murid.index`):** `AbsenMuridController` dan model `AbsensiMurid` memproses absensi masuk/pulang beserta skor kemiripan (`match_score`), optimasi query tanggal, caching descriptor wajah, dan perintah CLI pemangkasan foto lama `php artisan infora:prune-attendance-photos` (`PruneAttendancePhotosCommand`).
+- **Kiosk Absensi & Rekap Harian (`absen_murid.index`):** `AbsenMuridController` dan model `AbsensiMurid` memproses absensi masuk/pulang beserta skor kemiripan (`match_score`), optimasi query tanggal, caching descriptor wajah, dan perintah CLI pemangkasan foto lama `./dev artisan infora:prune-attendance-photos` (`PruneAttendancePhotosCommand`).
 - **Automated Test Suite:** Diuji melalui [`tests/Feature/PendaftaranMukaTest.php`](../tests/Feature/PendaftaranMukaTest.php) dan [`tests/Feature/AbsenMuridTest.php`](../tests/Feature/AbsenMuridTest.php).
 
 ---
@@ -499,7 +499,7 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 ### 🏫 32. Mode Sekolah Tunggal (`1 Sekolah = 1 Database`), MariaDB Tuning & CLI Operasional
 - **Isolasi 1 Sekolah = 1 Database:** `Controller::resolveSchoolContext()`, `School::current()`, trait `ResolvesSingleSchoolInput`, dan pembatasan 1 profil sekolah aktif per database pada `SchoolController::store()` memastikan data operasional tiap sekolah terisolasi penuh.
 - **Kesiapan MariaDB & Shared Hosting:** Default `.env.example` diarahkan ke `DB_CONNECTION=mariadb`, `SESSION_DRIVER=file`, dan `CACHE_STORE=file` dengan collation seragam `utf8mb4_unicode_ci`. `DatabaseBackupService` turut mendukung ekspor SQL ringan tanpa tabel wilayah.
-- **CLI Setup Instan:** Command `php artisan infora:setup-school` (`SetupSchoolCommand`) dan `php artisan infora:init-school` (`InitSchoolCommand`) mengotomasi migrasi, seeding dasar, symlink storage, profil sekolah, dan akun admin awal.
+- **CLI Setup Instan:** Command `./dev artisan infora:setup-school` (`SetupSchoolCommand`) dan `./dev artisan infora:init-school` (`InitSchoolCommand`) mengotomasi migrasi, seeding dasar, symlink storage, profil sekolah, dan akun admin awal.
 - **Automated Test Suite:** Diuji pada [`tests/Feature/SingleSchoolModeTest.php`](../tests/Feature/SingleSchoolModeTest.php).
 
 ---

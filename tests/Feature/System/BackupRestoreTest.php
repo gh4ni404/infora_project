@@ -2,12 +2,24 @@
 
 use App\Models\Menu;
 use App\Models\Module;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\DatabaseBackupService;
+use App\Support\SidebarCache;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
+    $this->testDirectory = sys_get_temp_dir().'/infora-backup-test-'.Str::uuid();
+    $this->originalStoragePath = app()->storagePath();
+    $this->originalPublicPath = app()->publicPath();
+    app()->useStoragePath($this->testDirectory.'/storage');
+    File::ensureDirectoryExists(storage_path('app/public'));
+
     $this->superAdmin = User::factory()->create([
         'username' => 'superadmin_backup',
         'email' => 'superadmin_backup@infora.test',
@@ -41,6 +53,10 @@ afterEach(function () {
     if (File::exists($this->publicStorageDir.DIRECTORY_SEPARATOR.'test_asset.txt')) {
         File::delete($this->publicStorageDir.DIRECTORY_SEPARATOR.'test_asset.txt');
     }
+
+    app()->useStoragePath($this->originalStoragePath);
+    app()->usePublicPath($this->originalPublicPath);
+    File::deleteDirectory($this->testDirectory);
 });
 
 test('guest cannot access backup-restore page and is redirected to login', function () {
@@ -70,13 +86,14 @@ test('super admin can view backup-restore page with database and storage stats',
 test('backup-restore menu is marked active when on /backup-restore route', function () {
     $module = Module::firstOrCreate(['name' => 'PENGATURAN SISTEM'], ['order' => 1, 'is_active' => true]);
     $menu = Menu::firstOrCreate(
-        ['route_name' => 'backup-restore'],
+        ['route_name' => 'backup-restore.index'],
         [
             'module_id' => $module->id,
             'name' => 'Backup dan Restore',
             'icon' => 'folder',
             'order' => 1,
             'is_active' => true,
+            'dev_progress' => 100,
         ]
     );
 
@@ -217,6 +234,9 @@ test('deleting all backups when directory is empty returns info notification', f
 });
 
 test('super admin can restore full system from an existing zip archive and auto-links storage', function () {
+    app()->usePublicPath($this->testDirectory.'/public');
+    File::ensureDirectoryExists(public_path());
+    config()->set('filesystems.links', [public_path('storage') => storage_path('app/public')]);
     $zipFilename = 'test_full_restore.zip';
     $zipPath = $this->backupDir.DIRECTORY_SEPARATOR.$zipFilename;
 
@@ -268,6 +288,9 @@ test('super admin can restore database from an uploaded zip or sql file', functi
 });
 
 test('ensureStorageLink checks symlink health and avoids redundant creation if already valid', function () {
+    app()->usePublicPath($this->testDirectory.'/public');
+    File::ensureDirectoryExists(public_path());
+    config()->set('filesystems.links', [public_path('storage') => storage_path('app/public')]);
     $link = public_path('storage');
     $target = storage_path('app/public');
     File::ensureDirectoryExists($target);
@@ -279,6 +302,113 @@ test('ensureStorageLink checks symlink health and avoids redundant creation if a
     // Calling again should return true directly without issues
     $secondResult = $this->backupService->ensureStorageLink();
     expect($secondResult)->toBeTrue();
+});
+
+test('SQL restore invalidates sidebar cache after successful migration synchronization', function () {
+    $filename = 'test_cache_restore.sql';
+    File::put($this->backupDir.DIRECTORY_SEPARATOR.$filename, 'SELECT 1;');
+    $version = SidebarCache::version();
+
+    $response = $this->actingAs($this->superAdmin)->post(route('backup-restore.restore'), ['filename' => $filename]);
+
+    $response->assertSessionHas('success');
+    expect(SidebarCache::version())->toBe($version + 1);
+});
+
+test('restore rejects an existing settings table whose creating migration is missing from history', function () {
+    SystemSetting::setValue('school_name', 'Sekolah Hasil Restore');
+    $migration = '2026_11_25_212717_create_system_settings_table';
+    DB::table('migrations')->where('migration', $migration)->delete();
+    $filename = 'test_history_restore.sql';
+    File::put($this->backupDir.DIRECTORY_SEPARATOR.$filename, 'SELECT 1;');
+    $version = SidebarCache::version();
+
+    $response = $this->actingAs($this->superAdmin)->post(route('backup-restore.restore'), ['filename' => $filename]);
+
+    $response->assertSessionHas('error', fn (string $message): bool => str_contains($message, $migration));
+    $response->assertSessionMissing('success');
+    $this->assertDatabaseMissing('migrations', ['migration' => $migration]);
+    $this->assertDatabaseHas('system_settings', ['setting_key' => 'school_name', 'setting_value' => 'Sekolah Hasil Restore']);
+    expect(SidebarCache::version())->toBe($version);
+});
+
+test('restore rejects existing progress columns without their creating migration record', function () {
+    $migration = '2026_11_25_200421_add_dev_progress_columns_to_menus_and_sub_menus_tables';
+    DB::table('migrations')->where('migration', $migration)->delete();
+    $filename = 'test_progress_history_restore.sql';
+    File::put($this->backupDir.DIRECTORY_SEPARATOR.$filename, 'SELECT 1;');
+
+    $response = $this->actingAs($this->superAdmin)->post(route('backup-restore.restore'), ['filename' => $filename]);
+
+    $response->assertSessionHas('error', fn (string $message): bool => str_contains($message, $migration));
+    $response->assertSessionMissing('success');
+    $this->assertDatabaseMissing('migrations', ['migration' => $migration]);
+    expect(Schema::hasColumn('menus', 'dev_progress'))->toBeTrue();
+});
+
+test('restore reports a migration exception instead of claiming completion', function () {
+    File::put($this->backupDir.DIRECTORY_SEPARATOR.'test_failed_migration.sql', 'SELECT 1;');
+    Artisan::shouldReceive('call')->once()->with('migrate', ['--force' => true, '--no-interaction' => true])
+        ->andThrow(new RuntimeException('Migration gagal diproses.'));
+    $version = SidebarCache::version();
+
+    $response = $this->actingAs($this->superAdmin)->post(route('backup-restore.restore'), ['filename' => 'test_failed_migration.sql']);
+
+    $response->assertSessionHas('error', 'Gagal memulihkan sistem: Migration gagal diproses.');
+    $response->assertSessionMissing('success');
+    expect(SidebarCache::version())->toBe($version);
+});
+
+test('restore reports a nonzero migration exit code as a failure', function () {
+    File::put($this->backupDir.DIRECTORY_SEPARATOR.'test_migration_exit.sql', 'SELECT 1;');
+    Artisan::shouldReceive('call')->once()->with('migrate', ['--force' => true, '--no-interaction' => true])->andReturn(1);
+    $version = SidebarCache::version();
+
+    $response = $this->actingAs($this->superAdmin)->post(route('backup-restore.restore'), ['filename' => 'test_migration_exit.sql']);
+
+    $response->assertSessionHas('error', 'Gagal memulihkan sistem: Sinkronisasi skema setelah restore gagal. Periksa riwayat migration dan skema cadangan.');
+    $response->assertSessionMissing('success');
+    expect(SidebarCache::version())->toBe($version);
+});
+
+test('a SQL backup preserves setting values and their lookup index after restore', function () {
+    SystemSetting::setValue('school_name', 'Sekolah Cadangan');
+    $backup = $this->backupService->createDatabaseBackup('test_settings_round_trip.sql');
+    SystemSetting::setValue('school_name', 'Sekolah Setelah Backup');
+
+    $response = $this->actingAs($this->superAdmin)->post(route('backup-restore.restore'), ['filename' => $backup['filename']]);
+
+    $response->assertSessionHas('success');
+    expect(Schema::hasIndex('system_settings', ['setting_key']))->toBeTrue();
+    $this->assertDatabaseHas('system_settings', ['setting_key' => 'school_name', 'setting_value' => 'Sekolah Cadangan']);
+    $this->assertDatabaseCount('system_settings', 1);
+});
+
+test('restore accepts duplicate setting keys without requiring a unique constraint', function () {
+    File::put($this->backupDir.DIRECTORY_SEPARATOR.'test_duplicate_settings.sql', "INSERT INTO system_settings (setting_key, setting_value) VALUES ('school_name', 'Sekolah Awal'), ('school_name', 'Sekolah Lain');");
+
+    $response = $this->actingAs($this->superAdmin)->post(route('backup-restore.restore'), ['filename' => 'test_duplicate_settings.sql']);
+
+    $response->assertSessionHas('success');
+    $response->assertSessionMissing('error');
+    $this->assertDatabaseCount('system_settings', 2);
+    $this->assertDatabaseHas('system_settings', ['setting_key' => 'school_name', 'setting_value' => 'Sekolah Awal']);
+    $this->assertDatabaseHas('system_settings', ['setting_key' => 'school_name', 'setting_value' => 'Sekolah Lain']);
+});
+
+test('streamed restore emits an error when migration synchronization fails', function () {
+    File::put($this->backupDir.DIRECTORY_SEPARATOR.'test_stream_migration_failure.sql', 'SELECT 1;');
+    Artisan::shouldReceive('call')->once()->with('migrate', ['--force' => true, '--no-interaction' => true])
+        ->andThrow(new RuntimeException('Migration gagal diproses.'));
+
+    $response = $this->actingAs($this->superAdmin)->post(route('backup-restore.restore'), [
+        'filename' => 'test_stream_migration_failure.sql',
+    ], ['Accept' => 'text/event-stream']);
+
+    $response->assertOk();
+    expect($response->streamedContent())->toContain('"status":"error"')
+        ->toContain('Migration gagal diproses.')
+        ->not->toContain('"status":"completed"');
 });
 
 test('restore request fails if neither filename nor backup_file is supplied', function () {

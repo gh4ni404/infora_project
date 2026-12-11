@@ -88,7 +88,7 @@
 4. **Sub-Menu Hirarki Rapi (Tanpa Bullet Dot):** Sub-menu sidebar menggunakan tata letak berjenjang bersih dengan *left accent indicator bar* pada hover dan status aktif, menggantikan titik peluru (*bullet dot*) konvensional agar tampilan lebih modern dan nyaman dipandang.
 5. **Otomatisasi Urutan Tampil Mulai 1 dan Dual-Field Rute Sub-Menu:** Nilai urutan bawaan (`order`) pada tabel modul, menu, dan sub-menu dimulai dari 1 (menggantikan default 0). Model `Module`, `Menu`, dan `SubMenu` dilengkapi metode pembantu `nextOrder()` untuk mengisi nomor urut berikutnya secara otomatis. Formulir sub-menu mengadopsi input dual-field nama rute (prefix rute menu induk terkunci + input slug sub-rute mandiri) guna mencegah salah ketik.
 6. **Resolusi Rute Otomatis (Hierarchical Route Pattern):** Pengguna cukup mendefinisikan rute dengan pola hierarki sederhana `modul.menu` atau `modul.menu.submenu`. Model secara cerdas mencocokkan ketersediaan rute terdaftar baik dengan akhiran `.index` maupun rute langsung, serta mendeteksi status aktif pada seluruh sub-halaman terkait tanpa membebani pengguna.
-7. **Halaman Placeholder 'Fitur Dalam Pengembangan' (Zero Dead Links dan Developer Blueprint):** Jika suatu menu atau sub-menu memiliki `route_name` yang belum terdaftar di `routes/web.php` (atau masih kosong), sistem secara otomatis mengarahkan tautan ke rute terpusat `/system/under-development?type={menu|submenu}&id={id}` alih-alih merender link mati (`href="#"`). Halaman ini menyajikan status pengembangan, hierarki navigasi, kartu status operasional, serta cetak biru teknis bagi developer (snippet rute Laravel dan perintah `php artisan make:controller`). Navigasi sidebar secara cerdas mempertahankan status aktif dan membuka accordion induk ketika halaman placeholder ini dikunjungi.
+7. **Halaman Placeholder 'Fitur Dalam Pengembangan' (Zero Dead Links dan Developer Blueprint):** Jika suatu menu atau sub-menu memiliki `route_name` yang belum terdaftar di `routes/web.php` (atau masih kosong), sistem secara otomatis mengarahkan tautan ke rute terpusat `/system/under-development?type={menu|submenu}&id={id}` alih-alih merender link mati (`href="#"`). Halaman ini menyajikan status pengembangan, hierarki navigasi, kartu status operasional, serta cetak biru teknis bagi developer (snippet rute Laravel dan perintah `./dev artisan make:controller`). Navigasi sidebar secara cerdas mempertahankan status aktif dan membuka accordion induk ketika halaman placeholder ini dikunjungi.
 
 ---
 
@@ -229,7 +229,7 @@ erDiagram
 15. `internships` (PKL): Data penempatan industri, guru pembimbing, nilai instruktur industri.
 16. `accreditation_evidences`: Dokumen bukti fisik terhubung ke butir standar akreditasi.
 17. `murid_face_profiles` & `absensi_murids`: Sampel descriptor wajah peserta didik serta catatan kehadiran kiosk berbasis skor kemiripan (`match_score`).
-18. `system_settings`: Penyimpanan pasangan `setting_key` / `setting_value` ringan (tanpa `unique`) untuk konfigurasi lokal aplikasi.
+18. `system_settings`: Penyimpanan pasangan `setting_key` / `setting_value` ringan untuk konfigurasi lokal aplikasi. `setting_key` memakai index biasa tanpa constraint unique. Penyimpanan lewat `SystemSetting::setValue()` memakai lock per kunci untuk menyerialkan penulisan aplikasi; SQL langsung dan restore tetap dapat memuat duplikasi.
 
 ---
 

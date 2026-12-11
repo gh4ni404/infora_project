@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -257,6 +258,14 @@ class DatabaseBackupService
                     fwrite($handle, $createSql.";\n\n");
                 }
 
+                if ($this->isSqliteDriver()) {
+                    $indexes = DB::select("SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND sql IS NOT NULL", [$table]);
+
+                    foreach ($indexes as $schemaIndex) {
+                        fwrite($handle, $schemaIndex->sql.";\n\n");
+                    }
+                }
+
                 // Table data
                 fwrite($handle, "-- Data untuk Tabel `{$table}`\n");
                 $rowCount = DB::table($table)->count();
@@ -466,15 +475,56 @@ class DatabaseBackupService
             $this->enableForeignKeys();
         }
 
-        // Sinkronkan skema migrasi jika cadangan berasal dari versi skema terdahulu
         $report(90, 'Sinkronisasi Skema', 'Menyinkronkan skema migrasi aplikasi pasca-pemulihan...');
-        try {
-            Artisan::call('migrate', ['--force' => true]);
-        } catch (\Throwable) {
-            // Abaikan jika migrasi sudah mutakhir
+        $this->assertMigrationHistoryConsistent();
+
+        if (Artisan::call('migrate', ['--force' => true, '--no-interaction' => true]) !== 0) {
+            throw new RuntimeException('Sinkronisasi skema setelah restore gagal. Periksa riwayat migration dan skema cadangan.');
         }
 
+        SidebarCache::flushGlobal();
+
         $report(100, 'Pemulihan Basis Data', 'Basis data berhasil dipulihkan sepenuhnya.');
+    }
+
+    /**
+     * Tolak adopsi skema cadangan oleh migration lama yang melewati DDL ketika skema sudah ada.
+     */
+    protected function assertMigrationHistoryConsistent(): void
+    {
+        $repository = app('migration.repository');
+        $ranMigrations = $repository->repositoryExists() ? $repository->getRan() : [];
+        $guardedMigrations = [
+            '2026_11_25_212717_create_system_settings_table' => [
+                'system_settings' => [],
+            ],
+            '2026_11_25_200421_add_dev_progress_columns_to_menus_and_sub_menus_tables' => [
+                'menus' => ['dev_progress', 'dev_stage'],
+                'sub_menus' => ['dev_progress', 'dev_stage'],
+            ],
+        ];
+
+        foreach ($guardedMigrations as $migration => $tables) {
+            if (in_array($migration, $ranMigrations, true)) {
+                continue;
+            }
+
+            foreach ($tables as $table => $columns) {
+                if (! Schema::hasTable($table)) {
+                    continue;
+                }
+
+                $existingSchema = $columns === [];
+
+                foreach ($columns as $column) {
+                    $existingSchema = $existingSchema || Schema::hasColumn($table, $column);
+                }
+
+                if ($existingSchema) {
+                    throw new RuntimeException("Riwayat migration '{$migration}' tidak cocok dengan skema '{$table}' yang sudah ada. Rekonsiliasi skema dan riwayat cadangan sebelum melanjutkan; jangan menjalankan rollback pada data hasil restore.");
+                }
+            }
+        }
     }
 
     /**

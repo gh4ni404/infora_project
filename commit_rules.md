@@ -36,14 +36,14 @@ chore(migration): buat 39 migration bersih dari tabel aktif
 | `feat`    | Fitur baru                                                             |
 | `fix`     | Perbaikan bug                                                          |
 | `refactor`| Ubah struktur kode tanpa ubah perilaku                                 |
-| `style`   | Format/rapikan kode (mis. hasil `pint`), tidak ubah logika              |
+| `style`   | Format/rapikan kode (mis. hasil `./dev pint`), tidak ubah logika        |
 | `test`    | Tambah/ubah test                                                       |
 | `docs`    | Perubahan dokumentasi (README, AGENTS.md, md)                          |
 | `chore`   | Tugas rutin: dependency, config, migration, seed, dll.                 |
 | `perf`    | Optimasi performa                                                      |
 | `build`   | Perubahan build/dependency (composer.json, package.json)               |
 
-> `style` berbeda dari `refactor`: `style` **tidak** mengubah logika sama sekali (hanya formatting, contoh hasil `php vendor/bin/pint`). `refactor` mengubah struktur tapi perilaku tetap.
+> `style` berbeda dari `refactor`: `style` **tidak** mengubah logika sama sekali (hanya formatting, contoh hasil `./dev pint`). `refactor` mengubah struktur tapi perilaku tetap.
 
 ## Ringkasan (subjek)
 
@@ -80,9 +80,9 @@ git commit -m "feat(pasien): tambah form pendaftaran pasien baru"
 
 1. **Jalankan analisis statis/code style dulu:**
    ```bash
-   docker compose exec -T app php vendor/bin/pint --test
+   ./dev pint --dirty --format agent
    ```
-   Jika ada yang belum rapi, jalankan `php vendor/bin/pint` lalu commit sebagai `style:` (atau gabung jika masih dalam perubahan yang sama).
+   Jalankan formatter ketika ada perubahan PHP. Pada PowerShell gunakan `.\dev.ps1 pint --dirty --format agent`. Formatting yang menjadi bagian perubahan boleh berada dalam commit yang sama.
 
 2. **Periksa apa yang akan di-commit** — jangan sampai ada file tidak diinginkan:
    ```bash
@@ -92,7 +92,7 @@ git commit -m "feat(pasien): tambah form pendaftaran pasien baru"
 
 3. **Jangan commit file rahasia** — `.env` **wajib** di-ignore (mengandung password DB). Jangan pernah `git add .env`.
 
-4. **Uji perubahan** bila relevan (`docker compose exec -T app php artisan test`).
+4. **Uji perubahan perilaku** dengan test terkait (`./dev test --compact <path>` atau `.\dev.ps1 test --compact <path>`). Perubahan dokumentasi, copy, styling, dan layout saja tidak memerlukan test baru atau seluruh suite.
 
 ## Langkah commit (ringkas)
 

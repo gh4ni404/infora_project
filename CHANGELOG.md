@@ -8,18 +8,22 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 ## [Unreleased]
 
-### Changed dan Refactored (Generator Scaffolding Bertingkat, Migrasi Idempoten & Pembaruan Aturan Proyek)
+### Changed dan Refactored (Aturan Proyek, Integritas Pengaturan & Pemulihan Cadangan)
+- **Tooling Pengembangan Docker:** Konfigurasi MCP OpenCode, instruksi agen, dokumentasi, dan contoh scaffolding pada halaman Dalam Pengembangan memakai helper `./dev`.
 - **Peningkatan Scaffolding Generator (`UnderDevelopmentController`):**
   - Memperbaiki parser generator scaffolding agar notasi titik pada rute (misal `akademik.jurnal-kbm`) secara otomatis dipecah menjadi hierarki sub-direktori bertingkat (`Akademik/JurnalKbmController.php`) alih-alih penamaan flat yang digabung (`AkademikJurnalKbmController.php`).
-- **Standar Migrasi Idempoten & Otomatisasi Pasca Restore Database:**
-  - *Defensive DDL Guards:* Menambahkan pertahanan idempoten `if (Schema::hasTable(...)) return;` dan `if (! Schema::hasColumn(...))` pada seluruh file migrasi (`system_settings`, dll.) untuk mencegah crash `Table already exists` saat restore backup.
-  - *Auto-Sync Pasca Restore:* Menambahkan eksekusi otomatis `Artisan::call('migrate', ['--force' => true])` dan `SidebarCache::flushGlobal()` di dalam `DatabaseBackupService::restoreDatabaseFromSql()` agar skema database langsung sinkron pasca restore.
+- **Keamanan Migration dan Restore:**
+  - Restore menolak tabel atau kolom milik migration lama ber-guard yang sudah ada tanpa riwayat pembentuknya, sehingga skema cadangan tidak diadopsi ke batch rollback baru.
+  - Exception dan exit code migration yang gagal diteruskan sebagai kegagalan pemulihan; cache sidebar diinvalidasi setelah sinkronisasi SQL berhasil.
+  - Backup SQLite menyertakan index terpisah untuk mempertahankan index pencarian setelah pemulihan.
+  - `system_settings.setting_key` tetap memakai index biasa tanpa constraint unique. `SystemSetting::setValue()` menyerialkan penulisan aplikasi dengan lock per kunci; restore tidak mensyaratkan unique atau menghapus nilai duplikat.
+- **Invalidasi Cache Sidebar:**
+  - Pembaruan versi cache memakai lock pada store yang sama untuk mencegah invalidasi hilang pada request bersamaan.
 - **Pembaruan Aturan Proyek (`.ai/rules/` & `.agents/rules/`):**
-  - *Protokol Konfirmasi Menu & Rute:* Menambahkan aturan wajib konfirmasi ke user sebelum mendefinisikan menu/rute baru pada `.ai/rules/http.md`.
-  - *Invarian Keselarasan Rute-ke-File:* Menegaskan pemetaan 1:1 antara notasi titik rute dengan struktur folder controller, view, dan request pada `.ai/rules/http.md`.
-  - *Idempotent DDL Standard:* Mendaftarkan standar migrasi defensif pada `.ai/rules/migrations.md`.
-  - *Backup Trap Resolution:* Memperbarui panduan penanganan perangkap restore database pada `.agents/rules/migration-sync-and-backups.md`.
-  - *Total Test Suite:* Total pengujian otomatis mencapai **496 passed (2.319 assertions)** 100% lulus.
+  - Indeks memuat aturan global, rujukan pendukung, dan cakupan routes, JavaScript, CSS, factories, serta seeders.
+  - Konteks controller mengikuti mode satu sekolah per database; pemetaan controller, Form Request, dan view dijelaskan terpisah sesuai implementasi.
+  - Contoh tooling disatukan melalui `./dev` dan `dev.ps1`; kebijakan tanpa constraint unique baru tetap berlaku, termasuk untuk kunci pengaturan.
+  - Pengujian regresi mencakup konflik riwayat restore, kegagalan migration, penulisan pengaturan bersamaan, pemulihan data duplikat, serta invalidasi cache oleh empat proses bersamaan. Test backup memakai direktori sementara.
 
 ### Added dan Improved (Mode Sekolah Tunggal, Face Recognition & Progres Realtime)
 - **Standardisasi Rute `.index` & Pelacakan Progres Pengembangan Realtime (`UnderDevelopmentController`):**
@@ -117,7 +121,7 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 - **Peningkatan Test Suite & Jaminan Kualitas:**
   - Seluruh pengujian otomatis Pest feature dan unit tests berjalan 100% sukses: **334 tests lulus tanpa kegagalan (1.515 assertions)**.
-  - 100% kode terformat rapi sesuai panduan proyek dengan Laravel Pint (`vendor/bin/pint --dirty --format agent`).
+  - 100% kode terformat rapi sesuai panduan proyek dengan Laravel Pint (`./dev pint --dirty --format agent`).
 
 ### Added
 - **Komponen Universal Pengunggahan Berkas (`<x-file-upload>`) & Elevasi UI/UX Modal Impor (`<x-modal name="import">`):**
@@ -328,7 +332,7 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
   - Mengemas basis data (`database.sql`), seluruh berkas/gambar unggahan pengguna (`storage/app/public/`), dan berkas `manifest.json` metadata ke dalam satu arsip portabel mandiri via native PHP `ZipArchive`.
   - Pengecualian cerdas pada folder `vendor/`, `node_modules/`, `.git/`, dan `storage/framework/` agar ukuran arsip tetap ringkas dan bebas konflik binary OS antar server.
   - **Pencegahan Otomatis Gambar 404 (*Symlink Health Check dan Auto-Repair*)**: Saat pemulihan (*restore*), sistem memeriksa kesehatan symlink `public/storage`; jika sudah terhubung valid ke target lokal, sistem melanjutkan tanpa operasi berlebih; jika belum ada atau rusak (*broken link* dari server lama), sistem otomatis membuat ulang symlink (`Artisan::call('storage:link')`).
-  - **Menu Dasar Bawaan Sistem (*Baseline System Seeder*)**: Menu mandiri **Backup dan Restore** (`route: backup-restore`, `icon: folder`, `order: 2`) resmi dijadikan menu sistem dasar di [SystemMenuSeeder.php](database/seeders/SystemMenuSeeder.php) di bawah modul PENGATURAN SISTEM, menjamin menu ini langsung aktif di sidebar saat *fresh installation* (`php artisan migrate:fresh --seed`) agar proses pemulihan data dapat langsung dieksekusi seketika.
+  - **Menu Dasar Bawaan Sistem (*Baseline System Seeder*)**: Menu mandiri **Backup dan Restore** (`route: backup-restore`, `icon: folder`, `order: 2`) resmi dijadikan menu sistem dasar di [SystemMenuSeeder.php](database/seeders/SystemMenuSeeder.php) di bawah modul PENGATURAN SISTEM, menjamin menu ini langsung aktif di sidebar saat *fresh installation* (`./dev fresh`) agar proses pemulihan data dapat langsung dieksekusi seketika.
   - Test suite Pest diperluas dengan [SystemBaselineSeederTest.php](tests/Feature/System/SystemBaselineSeederTest.php) (total 83 tests aplikasi lulus 100%, 377 assertions).
 - **Sistem Tata Kelola Menu Akses dan Dynamic Role Templates (User-Centric Granular Permissions):**
   - Mengimplementasikan otorisasi navigasi berbasis pengguna pada rute `/sistem/menu-akses` (`sistem.menu-akses`) lengkap dengan 4 hak aksi granular: Lihat (`can_view`), Tambah (`can_create`), Ubah (`can_edit`), dan Hapus (`can_delete`).
@@ -339,7 +343,7 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
   - Test suite terintegrasi Pest `MenuAccessTest.php` (total 67 tests aplikasi lulus 100%, 299 assertions).
 - **Halaman Placeholder "Fitur Dalam Pengembangan" dan Dynamic Fallback (Zero Dead Links):**
   - Mengeliminasi tautan mati (`href="#"`) di sidebar: Setiap menu atau sub-menu yang dibuat oleh Super Admin namun belum memiliki rute implementasi aktif di `routes/web.php` secara otomatis mengarah ke halaman pratinjau `/system/under-development?type={menu|submenu}&id={id}`.
-  - Implementasi `UnderDevelopmentController` yang mengekstrak informasi hierarki entitas navigasi (Modul, Menu, Sub-Menu) dan menghasilkan saran cetak biru (*blueprint*) pengembang berupa snippet rute Laravel dan perintah CLI `php artisan make:controller ...`.
+  - Implementasi `UnderDevelopmentController` yang mengekstrak informasi hierarki entitas navigasi (Modul, Menu, Sub-Menu) dan menghasilkan saran cetak biru (*blueprint*) pengembang berupa snippet rute Laravel dan perintah CLI `./dev artisan make:controller ...`.
   - Tampilan antarmuka profesional `resources/views/system/under-development.blade.php` dengan tema visual Infora, breadcrumbs navigasi, badge status *Under Development*, kartu detail entitas, dan tombol aksi cepat (*Edit Konfigurasi* dan *Kembali ke Dashboard*).
   - Preservasi state aktif sidebar: Saat halaman placeholder diakses, accordion menu induk otomatis tetap terbuka (`is-open active-parent`) dan sub-menu bersangkutan disorot aktif (`active`).
   - Suite pengujian fitur otomatis (`UnderDevelopmentTest.php`) dan penyesuaian assertions pada `SidebarFrontendTest.php`, seluruh 59 test suite aplikasi lulus 100% (261 assertions).

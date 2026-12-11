@@ -2,6 +2,9 @@
 paths:
   - 'app/Http/**'
   - 'app/Support/SidebarCache.php'
+  - 'routes/**'
+  - 'app/Models/Menu.php'
+  - 'app/Models/SubMenu.php'
 ---
 
 # Http
@@ -36,16 +39,16 @@ In LoginController, non-superadmin users are redirected dynamically:
 - If the user has no menu permissions assigned -> immediately logout and reject with a descriptive Indonesian validation error.
 
 ## Menu, Sub-Menu & Route Definition Protocol
-Never invent, define, or seed new Menu names, Sub-Menu names, or Route names unilaterally. Always explicitly confirm with the user first:
+Reuse existing or already-approved Menu names, Sub-Menu names, Route names, and URL paths. If a new user-facing name or route is not provided by the task or established implementation, confirm:
 1. Whether the target menu/sub-menu is already provided/seeded or needs new database records.
 2. The exact human-readable label/title desired.
 3. The exact route name and URL path agreed upon.
 *Rationale: Route name changes cause cascading renames across controllers, form requests, views, test suites, and database records.*
 
 ## Route-to-File & Directory Namespace Alignment
-Route dot notation (`<feature-group>.<sub-feature>.<action>`) MUST map 1:1 to directory namespaces and class/view naming:
-1. **Controller Namespaces:** `master.data-jurusan.index` maps to `App\Http\Controllers\Master\JurusanController`. Every dot in the route prefix represents a sub-directory level. Never flatten into concatenated names like `MasterDataJurusanController`.
-2. **Form Requests:** `App\Http\Requests\<FeatureGroup>\<SubFeature>\...`
-3. **Blade Views:** `resources/views/<feature-group>/<sub-feature>/<action>.blade.php` (kebab-case folder structure matching route dot segments).
-4. **Scaffolding Generators:** Any automated stub generator (such as `UnderDevelopmentController::generateScaffolding`) must parse route dots into nested directories, creating parent folders on the fly.
+Route names group features; controller namespaces, Form Requests, and views follow their own established naming conventions. Do not turn every route segment into a controller subdirectory.
+1. **Controller:** `master.data-jurusan.*` uses `App\Http\Controllers\Master\JurusanController`.
+2. **Form Requests:** The same feature uses `App\Http\Requests\Master\StoreJurusanRequest` and `UpdateJurusanRequest`.
+3. **Blade Views:** `master.data-jurusan.index` uses `resources/views/master/data-jurusan/index.blade.php`.
+4. **Scaffolding:** Check sibling implementations and apply these mappings separately. Preserve existing class names, route names, and resource parameter names.
 

@@ -26,7 +26,7 @@ Aturan ini mengikat penulisan pengujian otomatis di direktori `tests/` dalam pro
 
 ## 3. Data Test & Model Factories
 1. **Gunakan Factory dengan Custom States:**
-   - Manfaatkan model factory bawaan ([SchoolFactory](file:///home/gania/infora_project/database/factories/SchoolFactory.php), [UserFactory](file:///home/gania/infora_project/database/factories/UserFactory.php), [JurusanFactory](file:///home/gania/infora_project/database/factories/JurusanFactory.php)) untuk membuat fixture:
+   - Manfaatkan model factory bawaan ([SchoolFactory](../../database/factories/SchoolFactory.php), [UserFactory](../../database/factories/UserFactory.php), [JurusanFactory](../../database/factories/JurusanFactory.php)) untuk membuat fixture:
      ```php
      $school = School::factory()->smk()->create();
      $admin = User::factory()->create(['user_type' => 'super_admin']);

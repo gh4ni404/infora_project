@@ -83,7 +83,7 @@ class UnderDevelopmentController extends Controller
             $controllerName,
             $cleanRoute
         );
-        $suggestedArtisanCmd = 'php artisan make:controller '.$suggestedArtisanPath;
+        $suggestedArtisanCmd = './dev artisan make:controller '.$suggestedArtisanPath;
 
         $devStages = Menu::DEVELOPMENT_STAGES;
 
