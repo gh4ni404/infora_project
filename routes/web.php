@@ -16,6 +16,7 @@ use App\Http\Controllers\Master\SchoolController;
 use App\Http\Controllers\Master\TingkatanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Rombel\KelasController;
+use App\Http\Controllers\Rombel\MappingRombelController;
 use App\Http\Controllers\Rombel\PenugasanMengajarController;
 use App\Http\Controllers\System\BackupRestoreController;
 use App\Http\Controllers\System\MenuAccessController;
@@ -121,6 +122,8 @@ Route::middleware(['auth', 'super_admin'])->group(function () {
 
     // Rombongan Belajar dan Bimbingan (Data Kelas)
     Route::prefix('rombel')->name('rombel.')->group(function () {
+        Route::get('mapping-rombel', [MappingRombelController::class, 'index'])->name('mapping-rombel.index');
+        Route::patch('mapping-rombel', [MappingRombelController::class, 'update'])->name('mapping-rombel.update');
         Route::get('kelas/template', [KelasController::class, 'template'])->name('kelas.template');
         Route::post('kelas/import', [KelasController::class, 'import'])->name('kelas.import');
         Route::resource('kelas', KelasController::class)->parameters([

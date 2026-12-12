@@ -8,6 +8,11 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 ## [Unreleased]
 
+### Added (Mapping Rombel)
+- Menu `rombel.mapping-rombel` menyediakan pilihan kelas dan daftar murid aktif, pencarian nama/NIS/NISN, pilih semua hasil yang tampil, serta jumlah murid terpilih.
+- Penyimpanan dengan izin Ubah memperbarui `murids.kelas_id` dalam transaksi: murid terpilih masuk atau berpindah kelas, anggota yang dilepas menjadi tanpa kelas, dan data murid nonaktif tetap dipertahankan. Kelas dan murid harus berasal dari sekolah pengguna.
+- Seeder mengaktifkan submenu yang sudah tersedia tanpa menambah menu atau mengubah izin pengguna. Validasi: 33 tes fitur (133 asersi) dan 7 tes JavaScript lulus.
+
 ### Fixed (Dropdown Template Penugasan Mengajar)
 - Kolom Identitas Guru, Kode Kelas, dan Kode Mapel memakai konfigurasi `validations.options` yang sama dengan GTK, Murid, dan Mata Pelajaran. Pilihan guru menggunakan NIK saja dan tetap menyimpan digit sebagai teks; pencarian guru pada impor juga memakai NIK.
 - Daftar pendek disimpan langsung sebagai pilihan validasi Excel. Daftar yang melebihi 255 karakter otomatis memakai named range dengan sel sumber terisi pada lembar tersembunyi; controller tidak menyusun rumus sumber dropdown.

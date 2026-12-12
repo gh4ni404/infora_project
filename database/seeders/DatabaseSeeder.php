@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             SystemMenuSeeder::class,
             QrAttendanceMenuSeeder::class,
             PenugasanMengajarMenuSeeder::class,
+            MappingRombelMenuSeeder::class,
             MenuAccessTemplateSeeder::class,
             ProvinsiSeeder::class,
             KabupatenSeeder::class,
