@@ -26,6 +26,8 @@
                 </form>
             @endif
 
+            <x-crud-button action="create" id="btnOpenImportMapel" icon="upload" title="Import Mata Pelajaran dari Excel" />
+
             <x-crud-button
                 action="create"
                 id="btnOpenCreateMapel"
@@ -38,6 +40,15 @@
     <x-alert type="success" />
     <x-alert type="error" />
     <x-alert type="validation" />
+    @if (session('mapel_import_errors'))
+        <x-status-banner type="warning" title="Data yang Dilewati (Maksimal 10 Rincian)">
+            <ul class="guideline-list">
+                @foreach (session('mapel_import_errors') as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+            </ul>
+        </x-status-banner>
+    @endif
 
     {{-- Kartu Metrik Ringkasan (KPI Cards) --}}
     <x-stats-grid>
@@ -228,6 +239,7 @@
     {{-- Komponen Dialog Modals --}}
     @include('master.data-mapel.create')
     @include('master.data-mapel.edit')
+    @include('master.data-mapel.import')
 
     {{-- Modal Konfirmasi Hapus Data Mata Pelajaran --}}
     <x-modal 
@@ -242,6 +254,8 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            InforaModals.setup('modalImportMapel', { cancelBtnId: 'btnCancelImportMapel' });
+            InforaModals.bindOpenButton('btnOpenImportMapel', 'modalImportMapel');
             // Modal Tambah
             InforaModals.setup('modalCreateMapel', { cancelBtnId: 'btnCancelCreateMapel' });
             InforaModals.bindOpenButton('btnOpenCreateMapel', 'modalCreateMapel');

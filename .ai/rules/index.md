@@ -8,6 +8,7 @@ The primary rule owns each topic; supporting rules explain its application and m
 
 | Applies to | Primary rule | Supporting rules |
 | --- | --- | --- |
+| Development decisions, bug-fix scope, shared components, and import requirements | [development-decisions.md](development-decisions.md) | [AGENTS.md](../../AGENTS.md), [views.md](views.md), [http.md](http.md), [requests.md](requests.md) |
 | Development commands on any path | [.agents/rules/docker-dev-command-runner.md](../../.agents/rules/docker-dev-command-runner.md) | [AGENTS.md](../../AGENTS.md) |
 | Database inspection and verification | [.agents/rules/database-testing-isolation-and-tinker-safety.md](../../.agents/rules/database-testing-isolation-and-tinker-safety.md) | [tests.md](tests.md) |
 | Documentation changes | [.agents/rules/project-documentation-sync-protocol.md](../../.agents/rules/project-documentation-sync-protocol.md) | [detail/DESIGN.md](../../detail/DESIGN.md) |

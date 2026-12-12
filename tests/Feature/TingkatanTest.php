@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\School;
+use App\Models\SubMenu;
 use App\Models\Tingkatan;
 use App\Models\User;
+use App\Models\UserMenuPermission;
 
 beforeEach(function () {
     $this->superAdmin = User::factory()->create([
@@ -346,6 +348,73 @@ test('super admin can delete tingkatan', function () {
     $this->assertDatabaseMissing('tingkatan', [
         'id' => $tingkatan->id,
     ]);
+});
+
+test('the tingkatan status toggle is hidden and rejected without edit permission', function (bool $canCreate) {
+    $tingkatan = Tingkatan::factory()->create(['school_id' => $this->schoolA->id, 'is_active' => true]);
+    $submenu = SubMenu::factory()->create([
+        'route_name' => 'master.data-tingkatan', 'dev_progress' => 100, 'dev_stage' => 'Selesai',
+    ]);
+    UserMenuPermission::create([
+        'user_id' => $this->adminSekolahA->id, 'menu_id' => $submenu->menu_id, 'sub_menu_id' => $submenu->id,
+        'can_view' => true, 'can_create' => $canCreate, 'can_edit' => false, 'can_delete' => false,
+    ]);
+
+    $this->actingAs($this->adminSekolahA)->get(route('master.data-tingkatan.index'))->assertOk()
+        ->assertDontSee('aria-label="Nonaktifkan tingkatan"', false)
+        ->assertSee('class="col-w-actions"', false);
+    $this->postJson(route('master.data-tingkatan.toggle-status', $tingkatan))->assertForbidden();
+    $this->assertDatabaseHas('tingkatan', ['id' => $tingkatan->id, 'is_active' => true]);
+})->with(['view only' => false, 'view and create' => true]);
+
+test('an editor can see and submit the tingkatan status toggle without create permission', function () {
+    $tingkatan = Tingkatan::factory()->create(['school_id' => $this->schoolA->id, 'is_active' => true]);
+    $submenu = SubMenu::factory()->create([
+        'route_name' => 'master.data-tingkatan', 'dev_progress' => 100, 'dev_stage' => 'Selesai',
+    ]);
+    UserMenuPermission::create([
+        'user_id' => $this->adminSekolahA->id, 'menu_id' => $submenu->menu_id, 'sub_menu_id' => $submenu->id,
+        'can_view' => true, 'can_create' => false, 'can_edit' => true, 'can_delete' => false,
+    ]);
+
+    $this->actingAs($this->adminSekolahA)->get(route('master.data-tingkatan.index'))->assertOk()
+        ->assertSee('aria-label="Nonaktifkan tingkatan"', false)
+        ->assertSee('<th class="col-w-actions">Aksi</th>', false)
+        ->assertDontSee('data-table-hide-actions', false);
+    $this->post(route('master.data-tingkatan.toggle-status', $tingkatan))
+        ->assertRedirect(route('master.data-tingkatan.index'))->assertSessionHas('success');
+    $this->assertDatabaseHas('tingkatan', ['id' => $tingkatan->id, 'is_active' => false]);
+});
+
+test('delete permission displays the tingkatan action column', function () {
+    Tingkatan::factory()->create(['school_id' => $this->schoolA->id, 'is_active' => true]);
+    $submenu = SubMenu::factory()->create([
+        'route_name' => 'master.data-tingkatan', 'dev_progress' => 100, 'dev_stage' => 'Selesai',
+    ]);
+    UserMenuPermission::create([
+        'user_id' => $this->adminSekolahA->id, 'menu_id' => $submenu->menu_id, 'sub_menu_id' => $submenu->id,
+        'can_view' => true, 'can_create' => false, 'can_edit' => false, 'can_delete' => true,
+    ]);
+
+    $this->actingAs($this->adminSekolahA)->get(route('master.data-tingkatan.index'))->assertOk()
+        ->assertSee('<th class="col-w-actions">Aksi</th>', false)
+        ->assertSee('aria-label="Hapus Data Tingkatan', false)
+        ->assertDontSee('data-table-hide-actions', false)
+        ->assertDontSee('aria-label="Nonaktifkan tingkatan"', false);
+});
+
+test('a read only empty table retains the complete tingkatan column structure', function () {
+    $submenu = SubMenu::factory()->create([
+        'route_name' => 'master.data-tingkatan', 'dev_progress' => 100, 'dev_stage' => 'Selesai',
+    ]);
+    UserMenuPermission::create([
+        'user_id' => $this->adminSekolahA->id, 'menu_id' => $submenu->menu_id, 'sub_menu_id' => $submenu->id,
+        'can_view' => true, 'can_create' => false, 'can_edit' => false, 'can_delete' => false,
+    ]);
+
+    $this->actingAs($this->adminSekolahA)->get(route('master.data-tingkatan.index'))->assertOk()
+        ->assertSee('class="col-w-actions"', false)->assertSee('colspan="8"', false)
+        ->assertSee('data-table-hide-actions', false);
 });
 
 test('non superadmin user cannot delete tingkatan belonging to another school', function () {

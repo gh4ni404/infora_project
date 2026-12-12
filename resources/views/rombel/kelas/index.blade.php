@@ -27,6 +27,8 @@
                 </form>
             @endif
 
+            <x-crud-button action="create" id="btnOpenImportKelas" icon="upload" title="Import Data Kelas dari Excel" />
+
             <x-crud-button
                 action="create"
                 id="btnOpenCreateKelas"
@@ -39,6 +41,15 @@
     <x-alert type="success" />
     <x-alert type="error" />
     <x-alert type="validation" />
+    @if (session('kelas_import_errors'))
+        <x-status-banner type="warning" title="Data yang Dilewati (Maksimal 10 Rincian)">
+            <ul class="guideline-list">
+                @foreach (session('kelas_import_errors') as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+            </ul>
+        </x-status-banner>
+    @endif
 
     {{-- Kartu Metrik Ringkasan (KPI Cards) --}}
     <x-stats-grid>
@@ -238,6 +249,7 @@
     {{-- Komponen Dialog Modals --}}
     @include('rombel.kelas.create')
     @include('rombel.kelas.edit')
+    @include('rombel.kelas.import')
 
     {{-- Modal Konfirmasi Hapus Data Kelas --}}
     <x-modal 
@@ -252,6 +264,8 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            InforaModals.setup('modalImportKelas', { cancelBtnId: 'btnCancelImportKelas' });
+            InforaModals.bindOpenButton('btnOpenImportKelas', 'modalImportKelas');
             // Modal Tambah
             InforaModals.setup('modalCreateKelas', { cancelBtnId: 'btnCancelCreateKelas' });
             InforaModals.bindOpenButton('btnOpenCreateKelas', 'modalCreateKelas');

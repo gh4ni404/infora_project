@@ -114,7 +114,8 @@
         {{-- ============================================================
              TAMPILAN MODAL IMPORT SPREADSHEET (EXCEL/CSV)
              ============================================================ --}}
-        <div class="modal-backdrop hidden" id="{{ $id }}" role="dialog" aria-modal="true" aria-labelledby="{{ $id }}Title">
+        <div class="modal-backdrop hidden" id="{{ $id }}" role="dialog" aria-modal="true" aria-labelledby="{{ $id }}Title"
+            @if ($errors->any() && old('_modal_id') === $id) data-modal-reopen @endif>
             <div class="modal-dialog {{ $sizeClass }}">
                 @if ($title || $subtitle)
                     <div class="modal-header">
@@ -129,6 +130,7 @@
 
                 <form method="POST" action="{{ $action }}" @if ($formId) id="{{ $formId }}" @endif enctype="multipart/form-data" novalidate>
                     @csrf
+                    <input type="hidden" name="_modal_id" value="{{ $id }}">
                     <div class="modal-body">
                         @if ($schoolId)
                             <x-form-input type="hidden" name="school_id" :value="$schoolId" />
@@ -151,6 +153,8 @@
                                 </a>
                             </div>
                         @endif
+
+                        {{ $slot }}
 
                         <x-file-upload
                             name="file"

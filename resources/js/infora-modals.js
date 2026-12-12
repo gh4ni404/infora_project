@@ -374,10 +374,16 @@ window.InforaModals = (function () {
     }
 
     /**
-     * Auto-reopen modal on validation errors (for store/update failures).
+     * Auto-reopen the originating modal on validation errors, or the configured create/edit modal.
      */
     function reopenOnError(modalIds) {
         if (typeof window.hasValidationErrors !== 'undefined' && window.hasValidationErrors) {
+            const originatingModal = document.querySelector('.modal-backdrop[data-modal-reopen]');
+            if (originatingModal) {
+                open(originatingModal.id);
+                return;
+            }
+
             if (window.errorMethod === 'PUT' || window.errorMethod === 'PATCH') {
                 if (modalIds.edit) open(modalIds.edit);
             } else {

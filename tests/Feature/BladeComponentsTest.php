@@ -1,5 +1,10 @@
 <?php
 
+use App\Models\Mapel;
+use App\Models\School;
+use App\Models\SubMenu;
+use App\Models\User;
+use App\Models\UserMenuPermission;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
@@ -152,6 +157,202 @@ test('data table renders title preset toolbar with subtitle slot', function () {
     $view->assertSee('Tahun: <strong>2026/2027</strong>', false);
     $view->assertDontSee('table-toolbar-form', false);
 });
+
+test('data table preserves supplied headers and cells without parsing their contents', function (string $headerClass) {
+    $this->actingAs(User::factory()->make(['user_type' => 'admin']));
+    $name = 'École 日本 <script>alert("xss")</script>';
+
+    $view = $this->blade(
+        '<x-data-table title="Daftar Data">
+            <x-slot:actions><button type="button">Tambah Data</button></x-slot:actions>
+            <thead><tr><th>Nama</th><th class="{{ $headerClass }}"> Aksi </th><th>Status</th></tr></thead>
+            <tbody>
+                <tr>
+                    <td data-name="{{ $name }}">{{ $name }}<x-icon name="check" size="16" /></td>
+                    <td><x-table-actions><form method="POST" action="/ubah">@csrf<button>Ubah Data</button></form></x-table-actions></td>
+                    <td>Aktif</td>
+                </tr>
+                <x-empty-state colspan="3" text="Tidak ada hasil" />
+            </tbody>
+            <tfoot><tr><td colspan="3">Total Data</td></tr></tfoot>
+            <x-slot:footer><span>Halaman 1</span></x-slot:footer>
+        </x-data-table>',
+        compact('name', 'headerClass')
+    );
+
+    $view->assertSee('<th class="'.$headerClass.'"> Aksi </th>', false);
+    $view->assertSee('Ubah Data');
+    $view->assertSee('action="/ubah"', false);
+    $view->assertSee('table-actions', false);
+    $view->assertSee('<th>Status</th>', false);
+    $view->assertSee('<td>Aktif</td>', false);
+    $view->assertSee('colspan="3"', false);
+    $view->assertDontSee('colspan="2"', false);
+    $view->assertSee($name);
+    $view->assertDontSee('<script>alert("xss")</script>', false);
+    $view->assertSee('viewBox="0 0 24 24"', false);
+    $view->assertSee('Tambah Data');
+    $view->assertSee('Halaman 1');
+    $view->assertSee('data-table-hide-actions', false);
+})->with(['standard' => 'col-w-actions', 'aligned' => 'text-right', 'fixed width' => 'text-right w-36']);
+
+test('data table preserves action cells merged columns and nested tables', function () {
+    $this->actingAs(User::factory()->make(['user_type' => 'admin']));
+
+    $view = $this->blade(
+        '<x-data-table>
+            <thead><tr><th>No</th><th>Nama</th><th>Aksi</th><th>Status</th></tr></thead>
+            <tbody><tr>
+                <td colspan="2"><table><thead><tr><th>Aksi</th></tr></thead><tbody><tr><td>Detail</td></tr></tbody></table></td>
+                <td><button>Hapus Data</button></td><td>Aktif</td>
+            </tr></tbody>
+        </x-data-table>'
+    );
+
+    $view->assertSee('Hapus Data');
+    $view->assertSee('<th>Status</th>', false);
+    $view->assertSee('<td>Aktif</td>', false);
+    $view->assertSee('<td colspan="2"><table>', false);
+    $view->assertSee('<th>Aksi</th>', false);
+    $view->assertSee('<td>Detail</td>', false);
+});
+
+test('data table preserves columns and empty state spans when there is no action header', function () {
+    $this->actingAs(User::factory()->make(['user_type' => 'admin']));
+
+    $view = $this->blade(
+        '<x-data-table><thead><tr><th>Nama</th><th>Status</th></tr></thead>
+            <tbody><x-empty-state colspan="2" text="Belum ada data" /></tbody>
+        </x-data-table>'
+    );
+
+    $view->assertSee('<th>Nama</th>', false);
+    $view->assertSee('<th>Status</th>', false);
+    $view->assertSee('colspan="2"', false);
+    $view->assertDontSee('colspan="1"', false);
+});
+
+test('data table preserves actions for a super admin', function () {
+    $this->actingAs(User::factory()->make(['user_type' => 'super_admin']));
+
+    $view = $this->blade(
+        '<x-data-table><thead><tr><th>Nama</th><th>Aksi</th></tr></thead>
+            <tbody><tr><td>Data</td><td><button>Ubah Data</button></td></tr><x-empty-state colspan="2" /></tbody>
+        </x-data-table>'
+    );
+
+    $view->assertSee('<th>Aksi</th>', false);
+    $view->assertSee('<td><button>Ubah Data</button></td>', false);
+    $view->assertSee('colspan="2"', false);
+    $view->assertDontSee('data-table-hide-actions', false);
+});
+
+test('data table preserves static actions when rendered without an authenticated user', function () {
+    $view = $this->blade(
+        '<x-data-table><thead><tr><th>Nama</th><th>Aksi</th></tr></thead>
+            <tbody><tr><td>Data</td><td><a href="/detail">Detail Data</a></td></tr></tbody>
+        </x-data-table>'
+    );
+
+    $view->assertSee('<th>Aksi</th>', false);
+    $view->assertSee('<td><a href="/detail">Detail Data</a></td>', false);
+    $view->assertDontSee('data-table-hide-actions', false);
+});
+
+test('shared data tables enable action column hiding with view only access', function (string $routeName, int $columnCount, int $tableCount) {
+    $school = School::factory()->smk()->create();
+    $user = User::factory()->create(['school_id' => $school->id, 'user_type' => 'admin']);
+    $submenu = SubMenu::factory()->create([
+        'route_name' => $routeName, 'dev_progress' => 100, 'dev_stage' => 'Selesai',
+    ]);
+    UserMenuPermission::create([
+        'user_id' => $user->id, 'menu_id' => $submenu->menu_id, 'sub_menu_id' => $submenu->id,
+        'can_view' => true, 'can_create' => false, 'can_edit' => false, 'can_delete' => false,
+    ]);
+
+    $response = $this->actingAs($user)->get(route($routeName.'.index'));
+
+    $response->assertOk();
+    $response->assertSee('>Aksi</th>', false);
+    $response->assertSee('colspan="'.$columnCount.'"', false);
+    $response->assertSee('data-table-hide-actions', false);
+    expect(substr_count($response->getContent(), '<script data-table-hide-actions>'))->toBe($tableCount);
+})->with([
+    'mapel' => ['master.data-mapel', 9, 1],
+    'jurusan' => ['master.data-jurusan', 7, 1],
+    'rombel' => ['rombel.kelas', 7, 1],
+    'penugasan mengajar' => ['rombel.penugasan-mengajar', 8, 1],
+    'tahun ajaran and semester' => ['konfigurasi-sekolah.tahun-ajaran', 5, 2],
+    'qr registration' => ['konfigurasi-sekolah.regis-qr', 6, 1],
+]);
+
+test('shared data table retains subject columns while crud buttons enforce permissions', function () {
+    $school = School::factory()->smk()->create();
+    $user = User::factory()->create(['school_id' => $school->id, 'user_type' => 'admin']);
+    $mapel = Mapel::factory()->create(['school_id' => $school->id, 'nama' => 'Bahasa Indonesia']);
+    $submenu = SubMenu::factory()->create([
+        'route_name' => 'master.data-mapel', 'dev_progress' => 100, 'dev_stage' => 'Selesai',
+    ]);
+    UserMenuPermission::create([
+        'user_id' => $user->id, 'menu_id' => $submenu->menu_id, 'sub_menu_id' => $submenu->id,
+        'can_view' => true, 'can_create' => true, 'can_edit' => false, 'can_delete' => false,
+    ]);
+
+    $response = $this->actingAs($user)->get(route('master.data-mapel.index'));
+
+    $response->assertOk();
+    $response->assertSee($mapel->nama);
+    $response->assertSee('id="btnOpenCreateMapel"', false);
+    $response->assertSee('>Aksi</th>', false);
+    $response->assertSee('class="col-w-actions"', false);
+    $response->assertDontSee('aria-label="Ubah Data Mapel', false);
+    $response->assertDontSee('aria-label="Hapus Data Mapel', false);
+    $response->assertDontSee('data-table-hide-actions', false);
+});
+
+test('data table keeps the action column for each permission beyond viewing', function (string $permission) {
+    $school = School::factory()->smk()->create();
+    $user = User::factory()->create(['school_id' => $school->id, 'user_type' => 'admin']);
+    $submenu = SubMenu::factory()->create([
+        'route_name' => 'master.data-mapel', 'dev_progress' => 100, 'dev_stage' => 'Selesai',
+    ]);
+    UserMenuPermission::create([
+        'user_id' => $user->id, 'menu_id' => $submenu->menu_id, 'sub_menu_id' => $submenu->id,
+        'can_view' => true, 'can_create' => false, 'can_edit' => false, 'can_delete' => false,
+        $permission => true,
+    ]);
+
+    $response = $this->actingAs($user)->get(route('master.data-mapel.index'));
+
+    $response->assertOk();
+    $response->assertSee('>Aksi</th>', false);
+    $response->assertDontSee('data-table-hide-actions', false);
+})->with(['create' => 'can_create', 'edit' => 'can_edit', 'delete' => 'can_delete']);
+
+test('import modals identify only the form that failed validation and preserve their own origin values', function (string $origin, ?string $errorField, array $expectedIds) {
+    $errors = new ViewErrorBag;
+    if ($errorField !== null) {
+        $errors->put('default', new MessageBag([$errorField => 'Data tidak valid.']));
+    }
+    view()->share('errors', $errors);
+    $this->withSession(['_old_input' => ['_modal_id' => $origin]]);
+    request()->setLaravelSession(session()->driver());
+
+    $view = $this->blade(
+        '<x-modal name="import" id="modalImportFirst" action="/import/first" />
+         <x-modal name="import" id="modalImportSecond" action="/import/second" />'
+    );
+
+    $view->assertSee('name="_modal_id" value="modalImportFirst"', false);
+    $view->assertSee('name="_modal_id" value="modalImportSecond"', false);
+    preg_match_all('/<div\b[^>]*\bid="([^"]+)"[^>]*\bdata-modal-reopen\b[^>]*>/s', (string) $view, $matches);
+    expect($matches[1])->toBe($expectedIds);
+})->with([
+    'first import file error' => ['modalImportFirst', 'file', ['modalImportFirst']],
+    'second import field error' => ['modalImportSecond', 'tahun_ajaran_id', ['modalImportSecond']],
+    'unknown form' => ['anotherForm', 'file', []],
+    'successful validation' => ['modalImportFirst', null, []],
+]);
 
 test('modal renders delete form with csrf method override and html body and footer slots', function () {
     $view = $this->blade(

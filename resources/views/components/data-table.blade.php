@@ -54,3 +54,33 @@
 
     {{ $footer ?? '' }}
 </div>
+
+@if (auth()->check() && ! (auth()->user()->canAccessRoute('create') || auth()->user()->canAccessRoute('edit') || auth()->user()->canAccessRoute('delete')))
+    <script data-table-hide-actions>
+        (() => {
+            const table = document.currentScript.previousElementSibling.querySelector(':scope > .table-responsive > .data-table');
+            const actionIndex = [...table.querySelectorAll(':scope > thead > tr:first-child > th')]
+                .findIndex(header => header.textContent.trim() === 'Aksi');
+
+            if (actionIndex === -1) {
+                return;
+            }
+
+            for (const row of table.rows) {
+                let columnIndex = 0;
+
+                for (const cell of row.cells) {
+                    if (columnIndex <= actionIndex && actionIndex < columnIndex + cell.colSpan) {
+                        if (cell.colSpan > 1) {
+                            cell.colSpan -= 1;
+                        } else {
+                            cell.hidden = true;
+                        }
+                        break;
+                    }
+                    columnIndex += cell.colSpan;
+                }
+            }
+        })();
+    </script>
+@endif

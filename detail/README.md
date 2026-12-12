@@ -42,6 +42,8 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 33. [Pelacakan Progres Pengembangan Realtime & Standardisasi Rute `.index`](#-33-pelacakan-progres-pengembangan-realtime--standardisasi-rute-index)
 34. [Absensi QR Harian dan Per Jam Pelajaran](#34-absensi-qr-harian-dan-per-jam-pelajaran)
 35. [Penugasan Mengajar](#35-penugasan-mengajar)
+36. [Import Excel Data Mata Pelajaran](#36-import-excel-data-mata-pelajaran)
+37. [Import Excel Data Kelas](#37-import-excel-data-kelas)
 
 ---
 
@@ -528,6 +530,26 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 - **Pengelolaan:** Modal tambah, ubah, dan konfirmasi hapus; pencarian guru/mapel/kelas; filter periode, guru, kelas, dan status; ringkasan mengikuti filter.
 - **Integritas:** Sekolah dan tahun ajaran harus konsisten, masa berlaku berada dalam semester, dan penugasan aktif yang sama tidak boleh bertumpang tindih. Perubahan/hapus dari formulir lama ditolak melalui pemeriksaan versi; master dan periode terkait tetap terlindungi.
 - **Pengujian:** [PenugasanMengajarTest](../tests/Feature/PenugasanMengajarTest.php) mencakup alur berhasil, validasi, izin CRUD, isolasi sekolah, duplikasi, versi, dan integrasi navigasi.
+
+---
+
+### 36. Import Excel Data Mata Pelajaran
+- **Lokasi:** **ADMINISTRASI → Master → Data Mata Pelajaran → Import Excel**. Tombol membuka modal unggah dan menyediakan template melalui `master.data-mapel.template`; pengunggahan menggunakan `master.data-mapel.import`.
+- **Format:** Excel/CSV maksimal 5 MB. Kolom wajib adalah Kode, Nama Mata Pelajaran, Kelompok, dan Beban Jam (JP); Kode Jurusan bersifat opsional. Template memuat panduan dan referensi jurusan sekolah aktif. Data baru otomatis aktif.
+- **Pembaruan:** Kode mapel yang sama memperbarui data yang ada dengan izin ubah. Kode Jurusan kosong mempertahankan jurusan lama; status aktif dikelola melalui perubahan data. Singkatan dan Keterangan tidak diimpor. Kode mapel ambigu atau kode jurusan asing/tidak unik dilaporkan sebagai data yang dilewati.
+- **Hasil:** Ringkasan jumlah baru, diperbarui, dan dilewati, dengan maksimal 10 rincian kesalahan. Berkas kosong, rusak, atau header tidak sesuai memunculkan validasi pada modal.
+- **Pengujian:** [MapelImportTest](../tests/Feature/MapelImportTest.php) dan [MapelTest](../tests/Feature/MapelTest.php): 51 tes terkait lulus.
+
+---
+
+### 37. Import Excel Data Kelas
+
+- **Lokasi:** **ADMINISTRASI → Rombel & Bimbingan → Data Kelas → Import Excel**. Modal memakai `rombel.kelas.import`; template tersedia melalui `rombel.kelas.template`.
+- **Format:** Excel/CSV maksimal 5 MB. Kode Kelas, Nama Kelas, dan Kode Tingkatan wajib; Kode Jurusan, Ruangan, Kapasitas, dan NIP Wali Kelas opsional. Tahun ajaran tujuan dipilih pada modal. Template menyediakan referensi aktif dari sekolah yang sama serta mempertahankan kode/NIP sebagai teks.
+- **Pembaruan:** Kode kelas dicocokkan dalam sekolah dan tahun ajaran tujuan. Data lama diperbarui dengan izin ubah sambil mempertahankan ID, status, keterangan, serta kolom opsional yang kosong. Nama kelas harus tetap unik dalam sekolah dan tahun ajaran tersebut. Kode atau referensi yang ambigu dilaporkan sebagai data yang dilewati.
+- **Data baru:** Otomatis aktif, dengan kapasitas 36 bila kosong. Status Aktif dan Keterangan dikelola melalui perubahan data.
+- **Hasil:** Ringkasan data baru, diperbarui, dan dilewati, dengan maksimal 10 rincian kesalahan. Validasi unggahan membuka kembali modal impor.
+- **Pengujian:** [KelasImportTest](../tests/Feature/KelasImportTest.php) mencakup izin, template, pembaruan, referensi sekolah, status, dan unggahan yang tidak valid.
 
 ---
 

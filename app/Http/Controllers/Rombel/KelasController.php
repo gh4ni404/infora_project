@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Rombel;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Rombel\ImportKelasRequest;
 use App\Http\Requests\Rombel\StoreKelasRequest;
 use App\Http\Requests\Rombel\UpdateKelasRequest;
 use App\Models\Gtk;
@@ -11,9 +12,16 @@ use App\Models\Kelas;
 use App\Models\PenugasanMengajar;
 use App\Models\TahunAjaran;
 use App\Models\Tingkatan;
+use App\Services\SpreadsheetService;
+use App\Support\TextFormatter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Validator as RowValidator;
 use Illuminate\View\View;
+use PhpOffice\PhpSpreadsheet\Exception as SpreadsheetException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class KelasController extends Controller
 {
@@ -158,6 +166,143 @@ class KelasController extends Controller
             'totalKapasitas',
             'assignedWaliCount'
         ));
+    }
+
+    public function template(Request $request, SpreadsheetService $spreadsheet): StreamedResponse
+    {
+        [, $schoolId] = $this->resolveSchoolContext($request);
+        $tingkatans = Tingkatan::query()->where('school_id', $schoolId)->aktif()->ordered()->get(['kode', 'nama']);
+        $jurusans = Jurusan::query()->where('school_id', $schoolId)->aktif()->orderBy('kode')->get(['kode', 'nama']);
+        $waliKelas = Gtk::query()->where('school_id', $schoolId)->where('is_active', true)
+            ->whereNotNull('nip')->where('nip', '!=', '')->orderBy('nama_lengkap')->get(['nip', 'nama_lengkap']);
+
+        return $spreadsheet->template('Template_Import_Data_Kelas_INFORA.xlsx', [
+            'Kode Kelas*', 'Nama Kelas*', 'Kode Tingkatan*', 'Kode Jurusan', 'Ruangan', 'Kapasitas', 'NIP Wali Kelas',
+        ], [
+            ['X-1', 'Kelas X 1', $tingkatans->first()?->kode, '', 'Ruang 101', 36, ''],
+        ], [
+            'sheet_title' => 'Template Data Kelas',
+            'text_columns' => [1, 3, 4, 7],
+            'reference_sheet' => [
+                'title' => 'Panduan & Referensi',
+                'columns' => [
+                    'Kode Tingkatan' => $tingkatans->pluck('kode')->all(),
+                    'Nama Tingkatan' => $tingkatans->pluck('nama')->all(),
+                    'Kode Jurusan' => $jurusans->pluck('kode')->all(),
+                    'Nama Jurusan' => $jurusans->pluck('nama')->all(),
+                    'NIP Wali Kelas' => $waliKelas->pluck('nip')->all(),
+                    'Nama Wali Kelas' => $waliKelas->pluck('nama_lengkap')->all(),
+                    'Panduan' => [
+                        'Hapus baris contoh. Pilih tahun ajaran tujuan pada modal impor.',
+                        'Kolom bertanda * wajib diisi. Referensi harus aktif dan berasal dari sekolah ini.',
+                        'Kode kelas yang sama pada tahun ajaran tujuan memperbarui data dan memerlukan izin ubah.',
+                        'Kolom opsional kosong mempertahankan nilai lama. Kapasitas data baru yang kosong menjadi 36.',
+                        'Kapasitas diisi 1 sampai 100 murid. Data baru otomatis aktif; status dikelola melalui perubahan data.',
+                    ],
+                ],
+            ],
+        ]);
+    }
+
+    public function import(ImportKelasRequest $request, SpreadsheetService $spreadsheet): RedirectResponse
+    {
+        [, $schoolId] = $this->resolveSchoolContext($request);
+        $this->authorizeSchool($request, $schoolId);
+        $tahunAjaranId = (int) $request->validated('tahun_ajaran_id');
+        $redirectParameters = ['tahun_ajaran_id' => $tahunAjaranId];
+
+        try {
+            $rows = $spreadsheet->readRows($request->file('file'));
+        } catch (SpreadsheetException $exception) {
+            return redirect()->route('rombel.kelas.index', $redirectParameters)->withInput($request->except('file'))
+                ->withErrors(['file' => 'Berkas spreadsheet tidak dapat dibaca. Unggah ulang berkas Excel atau CSV yang valid.']);
+        }
+        if ($rows === []) {
+            return redirect()->route('rombel.kelas.index', $redirectParameters)->withInput($request->except('file'))
+                ->withErrors(['file' => 'Berkas spreadsheet kosong atau tidak berisi data kelas.']);
+        }
+        foreach ([['kode_kelas', 'kode'], ['nama_kelas', 'nama'], ['kode_tingkatan']] as $headers) {
+            if (array_intersect($headers, array_keys($rows[0])) === []) {
+                return redirect()->route('rombel.kelas.index', $redirectParameters)->withInput($request->except('file'))
+                    ->withErrors(['file' => 'Kolom wajib adalah Kode Kelas, Nama Kelas, dan Kode Tingkatan. Gunakan template yang tersedia.']);
+            }
+        }
+
+        $tingkatans = Tingkatan::query()->where('school_id', $schoolId)->aktif()->get(['id', 'kode'])->groupBy('kode');
+        $jurusans = Jurusan::query()->where('school_id', $schoolId)->aktif()->get(['id', 'kode'])->groupBy('kode');
+        $waliKelas = Gtk::query()->where('school_id', $schoolId)->where('is_active', true)->get(['id', 'nip'])->groupBy('nip');
+        $canEdit = $request->user()->canAccessRoute('edit');
+
+        [$inserted, $updated, $skipped, $errors] = DB::transaction(function () use ($rows, $request, $schoolId, $tahunAjaranId, $tingkatans, $jurusans, $waliKelas, $canEdit): array {
+            $inserted = $updated = $skipped = 0;
+            $errors = [];
+            foreach ($rows as $index => $row) {
+                $kode = TextFormatter::upper(trim((string) ($row['kode_kelas'] ?? $row['kode'] ?? '')));
+                $matches = Kelas::query()->where('school_id', $schoolId)->where('tahun_ajaran_id', $tahunAjaranId)
+                    ->where('kode', $kode)->limit(2)->get();
+                $kelas = $matches->first();
+                $kapasitas = trim((string) ($row['kapasitas'] ?? ''));
+                $data = [
+                    'school_id' => $schoolId, 'tahun_ajaran_id' => $tahunAjaranId, 'kode' => $kode,
+                    'nama' => TextFormatter::titleCase(trim((string) ($row['nama_kelas'] ?? $row['nama'] ?? ''))),
+                    'kapasitas' => $kapasitas !== '' ? $kapasitas : ($kelas?->kapasitas ?? 36),
+                ];
+                $ruangan = trim((string) ($row['ruangan'] ?? ''));
+                if ($ruangan !== '') {
+                    $data['ruangan'] = TextFormatter::titleCase($ruangan);
+                }
+
+                $referenceErrors = [];
+                foreach ([
+                    'tingkatan_id' => [$tingkatans, TextFormatter::upper(trim((string) ($row['kode_tingkatan'] ?? ''))), 'Kode tingkatan'],
+                    'jurusan_id' => [$jurusans, TextFormatter::upper(trim((string) ($row['kode_jurusan'] ?? ''))), 'Kode jurusan'],
+                    'wali_kelas_id' => [$waliKelas, trim((string) ($row['nip_wali_kelas'] ?? '')), 'NIP wali kelas'],
+                ] as $field => [$references, $referenceCode, $label]) {
+                    if ($referenceCode !== '') {
+                        $referenceMatches = $references->get($referenceCode, collect());
+                        if ($referenceMatches->count() === 1) {
+                            $data[$field] = $referenceMatches->first()->id;
+                        } else {
+                            $referenceErrors[$field] = $label.' tidak ditemukan atau tidak unik pada data aktif sekolah ini.';
+                        }
+                    }
+                }
+
+                $validator = Validator::make($data, $request->rowRules($kelas), $request->messages(), $request->attributes());
+                $validator->after(function (RowValidator $validator) use ($referenceErrors): void {
+                    foreach ($referenceErrors as $field => $message) {
+                        $validator->errors()->forget($field);
+                        $validator->errors()->add($field, $message);
+                    }
+                });
+                $error = null;
+                if ($validator->fails()) {
+                    $error = $validator->errors()->first();
+                } elseif ($matches->count() > 1) {
+                    $error = 'Kode kelas cocok dengan lebih dari satu data pada tahun ajaran ini. Periksa data kelas sebelum mengimpor.';
+                } elseif ($kelas && ! $canEdit) {
+                    $error = 'Anda tidak memiliki izin ubah untuk memperbarui kelas yang sudah ada.';
+                } elseif ($kelas) {
+                    $kelas->update($validator->validated());
+                    $updated++;
+                } else {
+                    Kelas::create([...$validator->validated(), 'is_active' => true]);
+                    $inserted++;
+                }
+                if ($error !== null) {
+                    $skipped++;
+                    if (count($errors) < 10) {
+                        $errors[] = 'Data ke-'.($index + 1).' ('.($kode ?: 'tanpa kode').'): '.$error;
+                    }
+                }
+            }
+
+            return [$inserted, $updated, $skipped, $errors];
+        });
+
+        return redirect()->route('rombel.kelas.index', $redirectParameters)
+            ->with($inserted + $updated > 0 ? 'success' : 'error', "Impor kelas selesai: {$inserted} data baru, {$updated} data diperbarui, {$skipped} data dilewati.")
+            ->with('kelas_import_errors', $errors);
     }
 
     /**

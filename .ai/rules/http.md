@@ -19,7 +19,8 @@ SuperAdminMiddleware acts as the single, lightweight authorization guard for all
 3. **Automatic Route-to-Menu Mapping:** Operational routes are matched to active Menu or SubMenu entities via SidebarCache::findByRoute($request). Resolution MUST strictly prioritize exact route matches before evaluating prefix/wildcard patterns (`.*`). This prevents broader parent routes (e.g. `dashboard`) from intercepting more specific child routes (e.g. `dashboard.admin`).
 4. **HTTP Method to CRUD Action:** Automatically resolve the required action:
    - GET / HEAD -> can_view (routes ending in .create require can_create; routes ending in .edit require can_edit).
-   - POST -> can_create.
+   - Routes ending in .toggle-status -> can_edit, including POST requests.
+   - Other POST requests -> can_create.
    - PUT / PATCH -> can_edit.
    - DELETE -> can_delete.
 5. **Smart Redirection & Error Handling:**

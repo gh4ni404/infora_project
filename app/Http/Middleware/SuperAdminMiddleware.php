@@ -102,7 +102,7 @@ class SuperAdminMiddleware
             return 'create';
         }
 
-        if (str_ends_with($routeName, '.edit')) {
+        if (str_ends_with($routeName, '.edit') || str_ends_with($routeName, '.toggle-status')) {
             return 'edit';
         }
 

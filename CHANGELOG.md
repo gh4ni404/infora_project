@@ -8,6 +8,37 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 ## [Unreleased]
 
+### Fixed (Pemulihan Modal Impor Terpusat)
+- Komponen modal import menyertakan ID asal formulir dan menandai modal tersebut saat validasi gagal. `InforaModals.reopenOnError()` memprioritaskan modal asal sambil mempertahankan penanganan tambah/ubah yang sudah ada.
+- Blok pembukaan khusus serta penanda impor per fitur di Data Mata Pelajaran dan Data Kelas dihapus. Pemulihan juga mengenali error field selain berkas dan mempertahankan ID asal masing-masing formulir ketika satu halaman memuat beberapa modal impor.
+- Validasi: 175 tes PHP terkait (770 asersi), 6 tes JavaScript, Laravel Pint, dan build Vite lulus.
+
+### Added (Import Excel Data Kelas)
+- Tombol impor dan modal pada Data Kelas menyediakan pilihan tahun ajaran tujuan, template XLSX tujuh kolom, referensi aktif sekolah, serta unggahan Excel/CSV maksimal 5 MB. Preset modal import mendukung field tambahan melalui slot yang sudah tersedia.
+- Kelas dicocokkan berdasarkan kode dalam sekolah dan tahun ajaran tujuan; pembaruan membutuhkan izin ubah dan mempertahankan ID, status, keterangan, serta kolom opsional yang kosong. Data baru otomatis aktif dan memakai kapasitas 36 bila kosong.
+- Referensi asing/nonaktif, kode ambigu, nama kelas duplikat, dan nilai tidak valid dilaporkan per data. Hasil menampilkan ringkasan impor dan maksimal 10 rincian kesalahan; modal terbuka kembali saat validasi unggahan gagal.
+- Validasi: 171 tes fitur terkait lulus dengan 754 asersi, termasuk 40 tes impor Data Kelas; Laravel Pint lulus.
+
+### Changed (Aturan Lingkup dan Kesederhanaan Pengembangan)
+- Aturan utama `.ai/rules/development-decisions.md` wajib dibaca melalui `AGENTS.md` dan indeks aturan. Memuat verifikasi referensi proyek, penggunaan struktur/menu yang disepakati, perbaikan pada komponen bersama, kode sederhana, izin aksi, lingkup impor Mata Pelajaran, serta pengujian dan sinkronisasi dokumentasi.
+- Aturan view dan Form Request menautkan keputusan tersebut; pemetaan izin HTTP menjelaskan bahwa rute `.toggle-status` memerlukan izin ubah, termasuk POST.
+
+### Fixed (Hak Akses Kolom Aksi pada Komponen Tabel)
+- Pengecekan izin terpusat di `<x-data-table>`: kolom Aksi tampil bagi pengguna dengan izin tambah, ubah, atau hapus pada menu aktif. Pengguna yang hanya boleh melihat mendapat tabel tanpa kolom Aksi, dengan `colspan` baris kosong/ringkasan yang menyesuaikan.
+- Skrip komponen menyembunyikan kolom langsung setelah tabel tampil, berlaku lintas halaman tanpa menambahkan pengecekan izin pada view.
+- Validasi: 79 tes PHP terkait (413 asersi) dan 4 tes JavaScript lulus; Laravel Pint lulus.
+
+### Fixed (Hak Akses Toggle Status Tingkatan)
+- Tombol toggle status Tingkatan memakai komponen CRUD dengan izin ubah, sehingga pengguna tanpa izin tersebut tidak melihat tombol. Middleware menganggap rute `.toggle-status` sebagai aksi ubah, termasuk rute berbasis POST; izin tambah tidak memberi kewenangan mengubah status.
+- Validasi: 57 tes Tingkatan dan Menu Akses lulus dengan 237 asersi; Laravel Pint lulus.
+
+### Added (Import Excel Data Mata Pelajaran)
+- Tombol **Import Excel** pada Data Mata Pelajaran membuka modal unggah dengan template XLSX dan panduan pengisian, memakai komponen dan `SpreadsheetService` yang sudah tersedia.
+- Template berisi Kode, Nama Mata Pelajaran, Kelompok, Beban Jam (JP), dan Kode Jurusan. Singkatan, Status Aktif, dan Keterangan tidak diimpor; data baru otomatis aktif, sedangkan status data lama tetap dikelola melalui perubahan data.
+- Berkas Excel/CSV maksimal 5 MB divalidasi per data. Kode mapel dicocokkan dalam sekolah aktif; pembaruan memerlukan izin ubah dan mempertahankan jurusan lama bila Kode Jurusan kosong.
+- Hasil menampilkan jumlah data baru, diperbarui, dan dilewati beserta rincian kesalahan. Kode jurusan asing/tidak unik dan kode mapel ambigu ditolak; berkas kosong, rusak, serta header yang tidak sesuai mendapat pesan validasi.
+- Validasi: 51 tes impor dan CRUD Data Mata Pelajaran lulus dengan 187 asersi; Laravel Pint lulus.
+
 ### Added (Penugasan Mengajar)
 - Pengelolaan guru pengampu, kelas, mapel, tahun ajaran, semester, JP per minggu, dan masa berlaku melalui modal pada `rombel.penugasan-mengajar.index`.
 - Penugasan menggunakan master yang tersedia, dengan filter dan ringkasan sesuai hasil pencarian. Validasi membatasi sekolah, hubungan kelas/semester dengan tahun ajaran, pendidik aktif, dan rentang semester.

@@ -22,6 +22,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 ## Conventions
 
+- Before recommending development or implementing a fix, you MUST read [.ai/rules/development-decisions.md](.ai/rules/development-decisions.md). Verify project references, preserve agreed scope, centralize shared behavior in existing components, and keep the implementation simple.
 - You must follow all existing code conventions used in this application. When creating or editing a file, check sibling files for the correct structure, approach, and naming.
 - Use descriptive names for variables and methods. For example, `isRegisteredForDiscounts`, not `discount()`.
 - Check for existing components to reuse before writing a new one.

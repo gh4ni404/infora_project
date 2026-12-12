@@ -120,14 +120,8 @@
                             <form method="POST" action="{{ route('master.data-tingkatan.toggle-status', $tingkatan) }}"
                                 class="form-inline-action">
                                 @csrf
-                                <button type="submit" class="btn-icon"
-                                    title="{{ $tingkatan->is_active ? 'Nonaktifkan tingkatan' : 'Aktifkan tingkatan' }}">
-                                    @if ($tingkatan->is_active)
-                                        <x-icon class="text-success" name="power" size="16"></x-icon>
-                                    @else
-                                        <x-icon class="text-muted" name="power" size="16"></x-icon>
-                                    @endif
-                                </button>
+                                <x-crud-button action="edit" type="submit" icon="power" class="btn-icon"
+                                    title="{{ $tingkatan->is_active ? 'Nonaktifkan tingkatan' : 'Aktifkan tingkatan' }}" />
                             </form>
 
                             {{-- Ubah Data (Edit Modal) --}}

@@ -95,6 +95,8 @@ Route::middleware(['auth', 'super_admin'])->group(function () {
         ])->except(['show', 'create']);
 
         Route::post('data-jurusan/{jurusan}/toggle-status', [JurusanController::class, 'toggleStatus'])->name('data-jurusan.toggle-status');
+        Route::get('data-mapel/template', [MapelController::class, 'template'])->name('data-mapel.template');
+        Route::post('data-mapel/import', [MapelController::class, 'import'])->name('data-mapel.import');
         Route::resource('data-mapel', MapelController::class)->parameters([
             'data-mapel' => 'mapel',
         ])->except(['show', 'create']);
@@ -119,6 +121,8 @@ Route::middleware(['auth', 'super_admin'])->group(function () {
 
     // Rombongan Belajar dan Bimbingan (Data Kelas)
     Route::prefix('rombel')->name('rombel.')->group(function () {
+        Route::get('kelas/template', [KelasController::class, 'template'])->name('kelas.template');
+        Route::post('kelas/import', [KelasController::class, 'import'])->name('kelas.import');
         Route::resource('kelas', KelasController::class)->parameters([
             'kelas' => 'kelas',
         ])->except(['show', 'create']);

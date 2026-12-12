@@ -631,6 +631,8 @@ Komponen spanduk status kontekstual (*persistent context banner*) untuk menampil
 ### `<x-data-table>`
 Komponen terpadu pembungkus tabel data dengan dua mode tampilan: **Mode Form Pencarian** (default) dan **Mode Preset Judul** (title preset).
 
+Hak akses kolom **Aksi** diperiksa di komponen berdasarkan menu/sub-menu rute aktif. Pengguna dengan izin tambah, ubah, atau hapus tetap melihat kolom tersebut. Untuk pengguna login yang hanya memiliki izin lihat, skrip komponen langsung menyembunyikan header dan sel Aksi serta menyesuaikan `colspan` baris kosong/ringkasan. Setiap tabel diproses sendiri, termasuk ketika satu halaman memuat beberapa tabel. View cukup memakai struktur tabel lengkap; setiap tombol tetap mengikuti izin `<x-crud-button>`.
+
 #### Props
 | Prop | Tipe | Default | Deskripsi |
 | :--- | :--- | :--- | :--- |
@@ -935,7 +937,7 @@ Komponen dialog interaktif terpadu untuk formulir data (Tambah/Ubah), dialog inf
 | `enctype` | `string` | `null` | Standar | Atribut encoding form multipart (`enctype="multipart/form-data"`). |
 
 #### Slots
-- **`{{ $slot }}`**: Konten utama modal (field formulir pada modal standar).
+- **`{{ $slot }}`**: Konten utama modal. Pada preset import, field tambahan dirender di dalam formulir sebelum unggahan berkas; digunakan Data Kelas untuk memilih tahun ajaran tujuan.
 - **`<x-slot:footer>`**: Tombol aksi bagian bawah pada modal standar (Batal, Simpan, dll).
 - **`<x-slot:hiddenInputs>`**: Input hidden tambahan khusus pada modal delete atau confirm.
 
@@ -1041,7 +1043,11 @@ Digunakan saat modal bertindak sebagai konfirmasi untuk formulir utama halaman (
 ```
 
 #### Contoh 6: Preset Modal Impor Spreadsheet (`name="import"`)
-Modal serbaguna mandiri (*slotless*) untuk mengunggah berkas Excel/CSV massal:
+Modal serbaguna untuk mengunggah berkas Excel/CSV massal. Slot opsional dapat memuat field tambahan, misalnya `<x-form-select>` tahun ajaran pada impor Data Kelas, tanpa membuat formulir terpisah.
+
+Preset import otomatis menyertakan input hidden `_modal_id` dengan ID modal asal. Setelah validasi gagal, komponen menambahkan atribut `data-modal-reopen` hanya pada modal yang sesuai dengan `old('_modal_id')`. Nilai penanda masing-masing formulir tetap memakai ID modalnya sendiri. Pemulihan dijalankan oleh `InforaModals.reopenOnError()`; halaman tidak perlu menambahkan blok khusus untuk membuka modal impor.
+
+Contoh penggunaan tanpa field tambahan:
 
 ```blade
 <x-modal
@@ -1138,6 +1144,8 @@ Aplikasi INFORA dilengkapi modul JavaScript terpusat untuk mempermudah manipulas
 
 ### `InforaModals`
 Mengelola pembukaan, penutupan, klik backdrop, penekanan tombol Escape, serta pengisian data otomatis pada form Edit dan Delete.
+
+`reopenOnError({ create, edit })` memprioritaskan modal asal yang ditandai komponen dengan `data-modal-reopen`. Jika tidak ada penanda, helper memilih modal edit untuk metode PUT/PATCH dan modal create untuk metode lainnya. Halaman cukup mengatur `window.hasValidationErrors`, `window.errorMethod`, dan memanggil helper yang sama sekali; pengenalan formulir impor berada di komponen modal.
 
 ```javascript
 document.addEventListener('DOMContentLoaded', function () {
