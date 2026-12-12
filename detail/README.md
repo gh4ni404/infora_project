@@ -41,6 +41,7 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 32. [Mode Sekolah Tunggal (`1 Sekolah = 1 Database`), MariaDB Tuning & CLI Operasional](#-32-mode-sekolah-tunggal-1-sekolah--1-database-mariadb-tuning--cli-operasional)
 33. [Pelacakan Progres Pengembangan Realtime & Standardisasi Rute `.index`](#-33-pelacakan-progres-pengembangan-realtime--standardisasi-rute-index)
 34. [Absensi QR Harian dan Per Jam Pelajaran](#34-absensi-qr-harian-dan-per-jam-pelajaran)
+35. [Penugasan Mengajar](#35-penugasan-mengajar)
 
 ---
 
@@ -518,6 +519,15 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 - **Kehadiran Pelajaran:** QR hanya diterima untuk anggota kelas pada rentang waktu sesi. Satu murid hanya dicatat sekali per sesi; sesi berikutnya menerima QR yang sama. Kehadiran harian memakai tabel yang sama dengan absensi wajah.
 - **Suara:** Nama murid disebutkan setelah server berhasil menyimpan kehadiran. Pengumuman diantrekan untuk setiap murid; scan berulang tidak mengulang suara. Tombol Tes Suara tersedia untuk memeriksa dukungan perangkat.
 - **Pengujian:** [QrRegistrationTest](../tests/Feature/QrRegistrationTest.php), [QrAttendanceTest](../tests/Feature/QrAttendanceTest.php), dan [VoiceGreeter](../tests/Unit/VoiceGreeter.test.js).
+
+---
+
+### 35. Penugasan Mengajar
+- **Lokasi:** **ADMINISTRASI → Rombel & Bimbingan → Penugasan Mengajar**, memakai rute menu `rombel.penugasan-mengajar` dan halaman `rombel.penugasan-mengajar.index`.
+- **Data:** Guru pengampu, kelas, mapel, tahun ajaran, semester, jumlah JP per minggu, tanggal mulai/selesai, status, dan keterangan. Seluruh referensi menggunakan master yang sudah ada.
+- **Pengelolaan:** Modal tambah, ubah, dan konfirmasi hapus; pencarian guru/mapel/kelas; filter periode, guru, kelas, dan status; ringkasan mengikuti filter.
+- **Integritas:** Sekolah dan tahun ajaran harus konsisten, masa berlaku berada dalam semester, dan penugasan aktif yang sama tidak boleh bertumpang tindih. Perubahan/hapus dari formulir lama ditolak melalui pemeriksaan versi; master dan periode terkait tetap terlindungi.
+- **Pengujian:** [PenugasanMengajarTest](../tests/Feature/PenugasanMengajarTest.php) mencakup alur berhasil, validasi, izin CRUD, isolasi sekolah, duplikasi, versi, dan integrasi navigasi.
 
 ---
 

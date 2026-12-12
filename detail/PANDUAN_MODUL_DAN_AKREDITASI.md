@@ -65,7 +65,7 @@ Agar sekolah tidak menumpuk dokumen manual menjelang visitasi, modul operasional
 
 | Modul / Menu | Sub-Menu & Rute Target (`.index`) | Entitas / Tabel Utama (Non-Unique) | Kontribusi Akreditasi |
 | :--- | :--- | :--- | :--- |
-| **Kurikulum & Jadwal** | `Penugasan Mengajar` (`akademik.penugasan-mengajar.index`) | `teaching_assignments` (`school_id`, `tahun_ajaran_id`, `semester_id`, `kelas_id`, `mapel_id`, `gtk_id`, `jp_per_minggu`) | Pembagian beban mengajar & SK tugas guru |
+| **Rombel & Bimbingan** | `Penugasan Mengajar` (`rombel.penugasan-mengajar.index`), tersedia pada modul ADMINISTRASI | `penugasan_mengajar` (`school_id`, `tahun_ajaran_id`, `semester_id`, `kelas_id`, `mapel_id`, `gtk_id`, `jp_per_minggu`, `tanggal_mulai`, `tanggal_selesai`, `is_active`) | Pembagian beban mengajar & SK tugas guru |
 | **Kurikulum & Jadwal** | `Jadwal Pelajaran` (`akademik.jadwal-pelajaran.index`) | `lesson_schedules` (`teaching_assignment_id`, `hari`, `jam_ke`, `jam_mulai`, `jam_selesai`, `ruangan`) | Keteraturan jadwal KBM mingguan |
 | **Bahan Ajar Guru** | `Perangkat & Bahan Ajar` (`akademik.bahan-ajar.index`) | `teaching_materials` (`school_id`, `gtk_id`, `mapel_id`, `tingkatan_id`, `tahun_ajaran_id`, `kategori` [`atp`, `modul_ajar`, `materi`, `lkpd`], `judul`, `file_path`, `external_url`, `status_validasi`) | Kelengkapan perencanaan pembelajaran guru |
 | **Jurnal KBM & Presensi** | `Jurnal KBM Guru` (`akademik.jurnal-kbm.index`) | `teaching_journals` (`lesson_schedule_id`, `teaching_assignment_id`, `tanggal`, `materi_pokok`, `aktivitas`, `kendala`, `foto_path`) | Bukti pelaksanaan pembelajaran harian |
@@ -74,7 +74,7 @@ Agar sekolah tidak menumpuk dokumen manual menjelang visitasi, modul operasional
 | **Penilaian Akademik** | `Rekap & Leger Nilai` (`akademik.leger-nilai.index`) | Agregasi `assessment_scores` per `kelas_id` & `semester_id` + ekspor Excel via `SpreadsheetService` | Dokumen rekap hasil belajar & kesiapan e-Rapor |
 
 > [!TIP]
-> **Ketergantungan Teknis Wajib:** Bangun **Penugasan Mengajar (`teaching_assignments`)** terlebih dahulu sebelum Bahan Ajar, Jurnal KBM, dan Penilaian, karena keempat modul tersebut merujuk ke guru, mapel, kelas, tahun ajaran, dan semester yang sama.
+> **Ketergantungan Teknis Wajib:** **Penugasan Mengajar (`penugasan_mengajar`)** sudah tersedia dan menjadi dasar pengembangan Bahan Ajar, Jadwal, Jurnal KBM, dan Penilaian, karena modul-modul tersebut merujuk ke guru, mapel, kelas, tahun ajaran, dan semester yang sama. Jadwal mingguan tetap merupakan pekerjaan berikutnya.
 
 ---
 

@@ -8,6 +8,14 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 ## [Unreleased]
 
+### Added (Penugasan Mengajar)
+- Pengelolaan guru pengampu, kelas, mapel, tahun ajaran, semester, JP per minggu, dan masa berlaku melalui modal pada `rombel.penugasan-mengajar.index`.
+- Penugasan menggunakan master yang tersedia, dengan filter dan ringkasan sesuai hasil pencarian. Validasi membatasi sekolah, hubungan kelas/semester dengan tahun ajaran, pendidik aktif, dan rentang semester.
+- Penugasan aktif guru/mapel/kelas yang sama tidak dapat bertumpang tindih. Lock per sekolah menyerialkan penulisan; versi formulir diperiksa pada perubahan dan penghapusan.
+- Master dan periode yang masih dirujuk penugasan tidak dapat dihapus. Penghapusan seluruh sekolah tetap menghapus penugasan terkait dalam transaksi.
+- Seeder mengaktifkan progres sub-menu `rombel.penugasan-mengajar` yang sudah ada dengan mempertahankan identitas, nama, dan izin pengguna. Pengujian berada pada `tests/Feature/PenugasanMengajarTest.php`.
+- Validasi: 146 tes fitur terkait lulus dengan 602 asersi; PHP dirapikan menggunakan Laravel Pint. Migrasi tabel penugasan dan aktivasi sub-menu diterapkan pada aplikasi pengembangan.
+
 ### Added (Absensi QR Harian dan Per Jam Pelajaran)
 - Pendaftaran QR dari data murid aktif pada `konfigurasi-sekolah.regis-qr.index`, dengan unduhan kartu PNG, pembuatan ulang, dan pencabutan kode.
 - Kiosk `absensi-kbm.qrscan.index` mendukung kamera dan scanner USB, absensi masuk/pulang harian, serta sesi kelas dan mata pelajaran dengan batas waktu pemindaian.

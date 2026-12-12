@@ -83,6 +83,7 @@ INFORA menghadirkan ekosistem terpadu yang dirancang khusus untuk memenuhi stand
 - 🗂️ **Navigasi Dinamis, Progres Realtime dan Tata Kelola Menu Akses:** Hierarki navigasi sistem (Modul ➔ Menu ➔ Sub-Menu) berbasis data, otorisasi granular *user-centric*, modul `PermissionMatrix`, template peran dinamis, fallback *Zero Dead Links* dengan pelacakan progres fitur realtime, serta standardisasi rute `.index`.
 - 📸 **Pendaftaran Wajah & Absensi Murid Face Recognition:** Registrasi multi-sampel wajah peserta didik (`/pendaftaran_muka`) dan kiosk absensi harian dengan caching descriptor wajah serta CLI pemeliharaan foto (`infora:prune-attendance-photos`).
 - **Absensi QR Harian dan Per Pelajaran:** Daftarkan dan unduh kartu QR murid di `/konfigurasi-sekolah/regis-qr`, kemudian pindai melalui kamera atau scanner USB di `/absensi-kbm/qrscan`. Mendukung masuk/pulang harian, sesi kelas dan mata pelajaran, serta suara penyebutan nama setelah kehadiran berhasil dicatat.
+- **Penugasan Mengajar:** Pembagian guru pengampu per kelas, mapel, tahun ajaran, dan semester pada **Administrasi → Rombel & Bimbingan**. Mendukung JP per minggu, masa berlaku, pengelolaan melalui modal, filter, izin CRUD, dan pencegahan penugasan aktif yang sama pada tanggal bertumpang tindih.
 - 🏫 **Mode Sekolah Tunggal (1 Sekolah = 1 Database) & CLI Setup:** Isolasi penuh basis data per sekolah, opsi backup ringan non-wilayah, dan setup instalasi satu perintah (`infora:setup-school` / `infora:init-school`).
 - 💾 **Cadangan dan Pemulihan Sistem Lengkap:** Snapshot portabel satu-klik (.zip), mesin backup mandiri native PHP/PDO tanpa dependensi luar, dan auto-repair symlink storage.
 - 🗺️ **Master Wilayah Administratif Kemendagri:** Hierarki 4 tingkat (Provinsi, Kabupaten/Kota, Kecamatan, Kelurahan dan Desa) berbasis standar resmi Kemendagri RI numerik murni, cascading filter 3 tingkat dinamis, proteksi relasi sekolah, dan seeder resmi lengkap.
@@ -123,6 +124,7 @@ Dokumentasi detail mengenai arsitektur, rencana kerja, riwayat rilis, dan identi
 - 📋 **[TODO.md](detail/TODO.md):** Roadmap pengembangan fase demi fase (Fase 1 sampai Fase 6).
 - 📝 **[CHANGELOG.md](CHANGELOG.md):** Riwayat perubahan dan rilis versi platform.
 - 📘 **[PANDUAN_MODUL_DAN_AKREDITASI.md](detail/PANDUAN_MODUL_DAN_AKREDITASI.md):** Panduan resmi penambahan modul SIM Sekolah dan target kesiapan akreditasi jenjang SD, SMP, SMA, dan SMK/MA.
+- 📘 **[Panduan Pengembangan Modul Akademik](docs/PANDUAN_PENGEMBANGAN_MODUL_AKADEMIK.md):** Spesifikasi fungsi, hubungan data, tahapan implementasi, dan kriteria penerimaan akademik lintas jenjang.
 - 🎨 **[DESIGN.md](detail/DESIGN.md):** Spesifikasi arsitektur sistem, identitas visual, palet warna, dan skema database.
 - 🖼️ **[BRANDING.md](detail/docs/BRANDING.md):** Filosofi penamaan brand, aset logo lockup, dan app icon.
 - 🛠️ **[TROUBLESHOOTING.md](detail/docs/TROUBLESHOOTING.md):** Panduan mengatasi masalah umum saat setup Docker (halaman tanpa styling, file `hot`, dan lainnya).

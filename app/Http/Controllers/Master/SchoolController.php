@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Master\UpdateSchoolRequest;
+use App\Models\PenugasanMengajar;
 use App\Models\Provinsi;
 use App\Models\School;
 use App\Support\AdminAccountManager;
 use App\Support\ImageUploader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class SchoolController extends Controller
@@ -104,7 +106,10 @@ class SchoolController extends Controller
             ImageUploader::delete($dataSekolah->logo_path);
         }
 
-        $dataSekolah->delete();
+        DB::transaction(function () use ($dataSekolah): void {
+            PenugasanMengajar::query()->where('school_id', $dataSekolah->id)->delete();
+            $dataSekolah->delete();
+        });
 
         return redirect()
             ->route('master.data-sekolah.index')

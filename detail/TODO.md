@@ -197,7 +197,8 @@
   - [x] Manajemen Tahun Ajaran dan Semester (`TahunAjaran` dan `Semester`, relasi berjenjang, tanggal pelaksanaan, aktivasi 1-klik, modal interaktif di `/konfigurasi-sekolah/tahun-ajaran`).
   - [x] Kalender Akademik Terpadu dan Agenda Multi-Day (tampilan ganda Kalender Bulanan Grid dan Tabel Agenda via `<x-tab-pills>`, rentang kegiatan multi-hari, tag kategori warna, feed JSON `/events`, modal interaktif di `/konfigurasi-sekolah/kalender-akademik`).
   - [x] Automated Pest test suite `TahunAjaranTest.php` dan `KalenderAkademikTest.php`.
-  - [ ] Alokasi Jam Mengajar Guru dan Penyusunan Jadwal Mingguan per Kelas.
+  - [x] Penugasan Mengajar pada **ADMINISTRASI → Rombel & Bimbingan** (`rombel.penugasan-mengajar.index`): guru, mapel, kelas, tahun ajaran, semester, JP per minggu, masa berlaku, modal tambah/ubah/hapus, filter, izin CRUD, validasi sekolah/periode, pencegahan duplikasi aktif, dan pemeriksaan versi. Diuji melalui `PenugasanMengajarTest.php`.
+  - [ ] Penyusunan Jadwal Mingguan per Kelas berdasarkan penugasan mengajar.
 - [ ] **3.5. Jurnal KBM Digital Guru**
   - [ ] Form input jurnal mengajar harian guru per jam tatap muka.
   - [ ] Pencatatan topik/materi, kendala murid di kelas, dan upload foto dokumentasi KBM via `ImageUploader` / `<x-image-upload>`.

@@ -2,8 +2,9 @@
 
 | Identitas dokumen | Keterangan |
 | --- | --- |
-| Versi | 1.0 |
+| Versi | 1.1 |
 | Tanggal penyusunan | 27 November 2026 |
+| Tanggal pembaruan | 12 Desember 2026 |
 | Kedudukan | Panduan internal dan acuan rancangan pengembangan INFORA berbasis sumber resmi |
 | Cakupan | SD, SMP, SMA, SMK, MI, MTs, dan MA; sekolah/madrasah negeri maupun swasta |
 | Pengguna dokumen | Pimpinan sekolah/madrasah, pengelola kurikulum, guru, operator, tim mutu, analis sistem, pengembang, dan penguji |
@@ -228,11 +229,13 @@ MUTU DAN AKREDITASI — melayani seluruh modul sekolah
 
 Nama rute target berikut merupakan usulan registrasi, bukan pernyataan bahwa rute tersebut sudah tersedia. Titik integrasi lama tetap menggunakan nama rute pada Bagian 3.2.
 
+Implementasi Penugasan Mengajar kini tersedia pada **ADMINISTRASI → Rombel & Bimbingan**, menggunakan sub-menu yang sudah dibuat di aplikasi. Rute menu `rombel.penugasan-mengajar` ditemukan sebagai `rombel.penugasan-mengajar.index`. Penempatan ini memakai kelompok rombel yang ada untuk fungsi AK-03 tanpa menggandakan master kelas; katalog navigasi di Bagian 4.1 tetap merupakan pengelompokan fungsi.
+
 | ID | Nama menu | Tujuan | Rute target utama / penggunaan kembali |
 | --- | --- | --- | --- |
 | AK-01 | Dashboard Akademik | Menyajikan agenda, perkembangan, dan pekerjaan yang perlu ditindaklanjuti | Usulan `akademik.dashboard.index` |
 | AK-02 | Pengaturan Akademik | Menetapkan periode, struktur, dan kebijakan | Gunakan rute tahun ajaran; usulan `akademik.pengaturan.index` untuk konfigurasi tambahan |
-| AK-03 | Kelas dan Penugasan Guru | Mengelola peserta layanan dan tanggung jawab guru | Gunakan rute rombel; usulan `akademik.penugasan-mengajar.index` |
+| AK-03 | Kelas dan Penugasan Guru | Mengelola peserta layanan dan tanggung jawab guru | Gunakan rute rombel; Penugasan Mengajar tersedia pada `rombel.penugasan-mengajar.index` |
 | AK-04 | Kalender dan Jadwal | Mengatur waktu layanan dan mencegah bentrok | Gunakan rute kalender; usulan `akademik.jadwal-pelajaran.index` |
 | AK-05 | Kurikulum dan Perencanaan Pembelajaran | Menghubungkan kurikulum, tujuan, kegiatan, dan asesmen | Usulan `akademik.perencanaan-pembelajaran.index` |
 | AK-06 | Jurnal Pembelajaran | Mencatat pelaksanaan, kendala, dan refleksi | Usulan `akademik.jurnal-pembelajaran.index` |
@@ -1216,3 +1219,4 @@ Sumber berikut ditelusuri melalui [halaman dokumen resmi BAN-PDM](https://ban-pd
 | Versi | Tanggal | Perubahan |
 | --- | --- | --- |
 | 1.0 | 27 November 2026 | Panduan awal: 12 menu akademik, alur/data, lintas jenjang, vokasi, kebutuhan teknis, pemetaan akreditasi, dan kriteria penerimaan |
+| 1.1 | 12 Desember 2026 | Penugasan Mengajar tersedia pada kelompok Rombel & Bimbingan yang sudah ada; katalog rute AK-03 diselaraskan dengan implementasi |

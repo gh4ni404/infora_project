@@ -8,6 +8,7 @@ use App\Http\Requests\KonfigurasiSekolah\StoreTahunAjaranRequest;
 use App\Http\Requests\KonfigurasiSekolah\UpdateSemesterRequest;
 use App\Http\Requests\KonfigurasiSekolah\UpdateTahunAjaranRequest;
 use App\Models\KalenderAkademik;
+use App\Models\PenugasanMengajar;
 use App\Models\Semester;
 use App\Models\TahunAjaran;
 use App\Models\User;
@@ -201,6 +202,11 @@ class TahunAjaranController extends Controller
                 ->with('error', 'Tahun ajaran ini sudah terikat dengan agenda kegiatan Kalender Akademik sehingga tidak dapat dihapus.');
         }
 
+        if (PenugasanMengajar::query()->where('tahun_ajaran_id', $tahunAjaran->id)->exists()) {
+            return redirect()->route('konfigurasi-sekolah.tahun-ajaran.index', $redirectParams)
+                ->with('error', 'Tahun ajaran masih dirujuk oleh penugasan mengajar sehingga riwayatnya harus dipertahankan.');
+        }
+
         $namaTahun = $tahunAjaran->tahun;
         $tahunAjaran->delete();
 
@@ -321,6 +327,11 @@ class TahunAjaranController extends Controller
             return redirect()
                 ->route('konfigurasi-sekolah.tahun-ajaran.index', $redirectParams)
                 ->with('error', "Semester {$semester->label_semester} sudah terikat dengan agenda kegiatan Kalender Akademik sehingga tidak dapat dihapus.");
+        }
+
+        if (PenugasanMengajar::query()->where('semester_id', $semester->id)->exists()) {
+            return redirect()->route('konfigurasi-sekolah.tahun-ajaran.index', $redirectParams)
+                ->with('error', 'Semester masih dirujuk oleh penugasan mengajar sehingga riwayatnya harus dipertahankan.');
         }
 
         $label = $semester->label_semester;

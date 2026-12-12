@@ -7,6 +7,7 @@ use App\Http\Requests\Master\StoreMapelRequest;
 use App\Http\Requests\Master\UpdateMapelRequest;
 use App\Models\Jurusan;
 use App\Models\Mapel;
+use App\Models\PenugasanMengajar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -144,6 +145,11 @@ class MapelController extends Controller
     public function destroy(Request $request, Mapel $mapel): RedirectResponse
     {
         $this->authorizeSchool($request, $mapel->school_id);
+
+        if (PenugasanMengajar::query()->where('mapel_id', $mapel->id)->exists()) {
+            return redirect()->route('master.data-mapel.index')
+                ->with('error', 'Mata pelajaran masih dirujuk oleh penugasan mengajar. Nonaktifkan mata pelajaran untuk mempertahankan riwayatnya.');
+        }
 
         $schoolId = $mapel->school_id;
         $label = "{$mapel->kode} ({$mapel->nama})";

@@ -232,6 +232,12 @@ erDiagram
 18. `system_settings`: Penyimpanan pasangan `setting_key` / `setting_value` ringan untuk konfigurasi lokal aplikasi. `setting_key` memakai index biasa tanpa constraint unique. Penyimpanan lewat `SystemSetting::setValue()` memakai lock per kunci untuk menyerialkan penulisan aplikasi; SQL langsung dan restore tetap dapat memuat duplikasi.
 19. `sesi_absensi_murids`: Sesi pemindaian per kelas, mata pelajaran, tanggal, dan jam mulai/selesai. Menggunakan data kelas dan mata pelajaran yang sudah ada.
 20. `absensi_pelajaran_murids`: Kehadiran murid per sesi. Penulisan QR diserialkan dengan lock per murid untuk mencegah catatan ganda tanpa menambah constraint unique.
+21. `penugasan_mengajar`: Pembagian tugas guru (`school_id`, `tahun_ajaran_id`, `semester_id`, `kelas_id`, `gtk_id`, `mapel_id`, `jp_per_minggu`, `tanggal_mulai`, `tanggal_selesai`, `is_active`, `keterangan`, `lock_version`). Referensi kelas dan semester wajib berada pada tahun ajaran yang sama; masa berlaku berada dalam rentang semester. Penugasan aktif guru/mapel/kelas yang sama tidak boleh bertumpang tindih. Penulisan diserialkan melalui lock per sekolah dan perubahan versi diperiksa saat ubah/hapus. Foreign key ke master dan periode membatasi penghapusan untuk menjaga riwayat; penghapusan seluruh sekolah menghapus penugasan dalam transaksi yang sama.
+
+### Penugasan Mengajar
+- Navigasi menggunakan sub-menu yang sudah dibuat di **ADMINISTRASI → Rombel & Bimbingan**, dengan konfigurasi rute `rombel.penugasan-mengajar`. Halaman utama terdaftar sebagai `rombel.penugasan-mengajar.index`, yang ditemukan otomatis oleh resolver navigasi.
+- `Rombel/PenugasanMengajarController`, Form Requests pada domain `Rombel`, dan view `rombel/penugasan-mengajar` mengikuti pola CRUD modal Data Kelas. Guru, mapel, kelas, tahun ajaran, dan semester memakai master yang sama.
+- Penugasan menjadi dasar integrasi jadwal, jurnal, dan penilaian berikutnya. Halaman ini mengelola pembagian tugas dan masa berlaku; penyusunan slot jadwal mingguan masih merupakan pekerjaan lanjutan.
 
 ### Absensi QR
 - `murids.qr_token` dan `qr_registered_at` menyimpan pendaftaran QR; token disembunyikan dari serialisasi umum. Kartu dibuat di browser menggunakan `qrcode`, dan kamera dibaca melalui `qr-scanner`.

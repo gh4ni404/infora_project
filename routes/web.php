@@ -16,6 +16,7 @@ use App\Http\Controllers\Master\SchoolController;
 use App\Http\Controllers\Master\TingkatanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Rombel\KelasController;
+use App\Http\Controllers\Rombel\PenugasanMengajarController;
 use App\Http\Controllers\System\BackupRestoreController;
 use App\Http\Controllers\System\MenuAccessController;
 use App\Http\Controllers\System\MenuController;
@@ -122,6 +123,8 @@ Route::middleware(['auth', 'super_admin'])->group(function () {
             'kelas' => 'kelas',
         ])->except(['show', 'create']);
         Route::post('kelas/{kelas}/toggle-status', [KelasController::class, 'toggleStatus'])->name('kelas.toggle-status');
+        Route::resource('penugasan-mengajar', PenugasanMengajarController::class)
+            ->parameters(['penugasan-mengajar' => 'penugasan'])->except(['show', 'create']);
     });
 
     // Konfigurasi Sekolah

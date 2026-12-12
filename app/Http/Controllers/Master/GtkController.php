@@ -8,6 +8,7 @@ use App\Http\Requests\Master\StoreGtkRequest;
 use App\Http\Requests\Master\UpdateGtkRequest;
 use App\Models\Gtk;
 use App\Models\MenuAccessTemplate;
+use App\Models\PenugasanMengajar;
 use App\Services\SpreadsheetService;
 use App\Support\GtkAccountManager;
 use App\Support\ImageUploader;
@@ -251,6 +252,11 @@ class GtkController extends Controller
     public function destroy(Request $request, Gtk $gtk): RedirectResponse
     {
         $this->authorizeSchool($request, $gtk->school_id);
+
+        if (PenugasanMengajar::query()->where('gtk_id', $gtk->id)->exists()) {
+            return redirect()->route('master.data-gtk.index')
+                ->with('error', 'Guru masih dirujuk oleh penugasan mengajar. Nonaktifkan guru untuk mempertahankan riwayat dan akunnya.');
+        }
 
         $schoolId = $gtk->school_id;
         $label = $gtk->nama_bergelar;

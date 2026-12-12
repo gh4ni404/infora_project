@@ -8,6 +8,7 @@ use App\Http\Requests\Rombel\UpdateKelasRequest;
 use App\Models\Gtk;
 use App\Models\Jurusan;
 use App\Models\Kelas;
+use App\Models\PenugasanMengajar;
 use App\Models\TahunAjaran;
 use App\Models\Tingkatan;
 use Illuminate\Http\RedirectResponse;
@@ -205,6 +206,11 @@ class KelasController extends Controller
     public function destroy(Request $request, Kelas $kelas): RedirectResponse
     {
         $this->authorizeSchool($request, $kelas->school_id);
+
+        if (PenugasanMengajar::query()->where('kelas_id', $kelas->id)->exists()) {
+            return redirect()->route('rombel.kelas.index', ['tahun_ajaran_id' => $kelas->tahun_ajaran_id])
+                ->with('error', 'Kelas masih dirujuk oleh penugasan mengajar. Nonaktifkan kelas untuk mempertahankan riwayatnya.');
+        }
 
         $schoolId = $kelas->school_id;
         $tahunAjaranId = $kelas->tahun_ajaran_id;
