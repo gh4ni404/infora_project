@@ -202,6 +202,7 @@
   - [x] Kalender Akademik Terpadu dan Agenda Multi-Day (tampilan ganda Kalender Bulanan Grid dan Tabel Agenda via `<x-tab-pills>`, rentang kegiatan multi-hari, tag kategori warna, feed JSON `/events`, modal interaktif di `/konfigurasi-sekolah/kalender-akademik`).
   - [x] Automated Pest test suite `TahunAjaranTest.php` dan `KalenderAkademikTest.php`.
   - [x] Penugasan Mengajar pada **ADMINISTRASI → Rombel & Bimbingan** (`rombel.penugasan-mengajar.index`): guru, mapel, kelas, tahun ajaran, semester, JP per minggu, masa berlaku, modal tambah/ubah/hapus, filter, izin CRUD, validasi sekolah/periode, pencegahan duplikasi aktif, dan pemeriksaan versi. Diuji melalui `PenugasanMengajarTest.php`.
+  - [x] Import Excel Penugasan Mengajar: template enam kolom, pilihan tahun ajaran/semester, JP awal dari mapel, validasi referensi dan tanggal, pembaruan dengan izin ubah, pemeriksaan duplikasi/versi, dan pemulihan modal terpusat (`PenugasanMengajarImportTest.php`).
   - [ ] Penyusunan Jadwal Mingguan per Kelas berdasarkan penugasan mengajar.
 - [ ] **3.5. Jurnal KBM Digital Guru**
   - [ ] Form input jurnal mengajar harian guru per jam tatap muka.

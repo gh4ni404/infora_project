@@ -8,6 +8,31 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 ## [Unreleased]
 
+### Fixed (Dropdown Template Penugasan Mengajar)
+- Kolom Identitas Guru, Kode Kelas, dan Kode Mapel memakai konfigurasi `validations.options` yang sama dengan GTK, Murid, dan Mata Pelajaran. Pilihan guru menggunakan NIK saja dan tetap menyimpan digit sebagai teks; pencarian guru pada impor juga memakai NIK.
+- Daftar pendek disimpan langsung sebagai pilihan validasi Excel. Daftar yang melebihi 255 karakter otomatis memakai named range dengan sel sumber terisi pada lembar tersembunyi; controller tidak menyusun rumus sumber dropdown.
+- Validasi mencakup pembacaan isi pilihan dari XLSX, penggunaan pilihan itu untuk impor, pemulihan daftar guru yang panjang dari named range, kode kelas teks `0`, dan dropdown Mata Pelajaran. Laravel Pint lulus.
+- Verifikasi pembatasan NIK: 86 tes terkait (323 asersi) dan Pint lulus; NIP/NUPTK tidak diterima sebagai identitas impor.
+
+### Added (Import Excel Penugasan Mengajar)
+- Tombol impor memakai komponen CRUD dengan izin Tambah; preset modal import menyediakan pilihan tahun ajaran/semester, template XLSX enam kolom, tombol Batal/Unggah, dan pemulihan validasi melalui `InforaModals` yang sudah ada.
+- Identitas guru menggunakan NIK saja. Referensi guru/mapel harus aktif dalam sekolah dan kelas harus sesuai tahun ajaran tujuan. JP kosong memakai beban jam mapel untuk data baru atau JP lama untuk pembaruan; tanggal kosong mengikuti semester.
+- Pembaruan berdasarkan guru, kelas, mapel, semester, dan kedua tanggal memerlukan izin Ubah, mempertahankan ID/status/keterangan, serta memakai pemeriksaan versi dan transaksi penugasan yang sama dengan formulir manual. Baris yang tidak valid dilewati dengan maksimal 10 rincian kesalahan.
+- Validasi: 107 tes fitur (373 asersi), termasuk 49 kasus impor, dan 16 tes JavaScript lulus. Laravel Pint, pemeriksaan rute, dan build Vite lulus.
+
+### Fixed (Tombol Modal Penugasan Mengajar)
+- Modal tambah dan ubah melengkapi slot footer dengan tombol Batal dan Simpan/Simpan Perubahan. Tombol submit berada dalam formulir masing-masing; ID tombol Batal sesuai dengan pengaturan `InforaModals` yang sudah tersedia.
+- Validasi: 58 tes fitur Penugasan Mengajar (195 asersi), termasuk pemeriksaan tombol pada kedua formulir, dan Laravel Pint lulus.
+
+### Fixed (JP Awal Penugasan Mengajar dari Mata Pelajaran)
+- Memilih mata pelajaran pada modal tambah/ubah otomatis mengisi JP per Minggu dari beban jam mapel. Nilai tetap bisa disesuaikan dengan pembagian tugas.
+- Pembukaan modal edit mempertahankan JP tersimpan; pemulihan setelah validasi mempertahankan input pengguna. Mengganti mapel mengambil beban jam pilihan baru, dan mengosongkan pilihan mapel mengosongkan JP.
+- Validasi: 58 tes fitur Penugasan Mengajar (194 asersi) dan 8 tes JavaScript lulus.
+
+### Changed (Aturan Pemeriksaan Helper dan Pemulihan Modal)
+- Aturan `.ai/rules/modal-validation-recovery.md` menetapkan pemeriksaan kemampuan helper sebelum menambah kode halaman, penggunaan identitas formulir asal, pemulihan terpusat, nilai metadata yang tetap per formulir, dan pengujian perilaku impor/tambah/ubah.
+- Indeks aturan, pedoman view, dan aturan pengembangan menautkan aturan tersebut agar berlaku pada perubahan berikutnya tanpa menggandakan ketentuan pemulihan modal.
+
 ### Fixed (Pemulihan Modal Impor Terpusat)
 - Komponen modal import menyertakan ID asal formulir dan menandai modal tersebut saat validasi gagal. `InforaModals.reopenOnError()` memprioritaskan modal asal sambil mempertahankan penanganan tambah/ubah yang sudah ada.
 - Blok pembukaan khusus serta penanda impor per fitur di Data Mata Pelajaran dan Data Kelas dihapus. Pemulihan juga mengenali error field selain berkas dan mempertahankan ID asal masing-masing formulir ketika satu halaman memuat beberapa modal impor.

@@ -9,6 +9,8 @@
             @endif
         </x-slot:subtitle>
         <x-slot:actions>
+            <x-crud-button action="create" id="btnOpenImportPenugasan" icon="upload" title="Import Penugasan Mengajar dari Excel"
+                :disabled="! $selectedSchool || $tahunAjarans->isEmpty() || $semesters->isEmpty()" />
             <x-crud-button action="create" id="btnOpenCreatePenugasan" title="Tambah Penugasan Mengajar"
                 :disabled="! $selectedSchool || $tahunAjarans->isEmpty() || $semesters->isEmpty() || $gtks->isEmpty() || $kelasList->isEmpty() || $mapels->isEmpty()" />
         </x-slot:actions>
@@ -17,6 +19,15 @@
     <x-alert type="success" />
     <x-alert type="error" />
     <x-alert type="validation" />
+    @if (session('penugasan_import_errors'))
+        <x-status-banner type="warning" title="Data yang Dilewati (Maksimal 10 Rincian)">
+            <ul class="guideline-list">
+                @foreach (session('penugasan_import_errors') as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
+            </ul>
+        </x-status-banner>
+    @endif
     @if (! $selectedSchool || $tahunAjarans->isEmpty() || $semesters->isEmpty() || $gtks->isEmpty() || $kelasList->isEmpty() || $mapels->isEmpty())
         <x-status-banner type="info" title="Lengkapi Data Dasar">
             Siapkan profil sekolah, tahun ajaran, semester, data guru, kelas, dan mata pelajaran sebelum menambah penugasan.
@@ -106,6 +117,7 @@
 
     @include('rombel.penugasan-mengajar.create')
     @include('rombel.penugasan-mengajar.edit')
+    @include('rombel.penugasan-mengajar.import')
     <x-modal name="delete" id="modalDeletePenugasan" form-id="formDeletePenugasan"
         cancel-btn-id="btnCancelDeletePenugasan" badge-id="deletePenugasanBadge"
         message-id="deletePenugasanMessage" item-title-id="deletePenugasanTitle">
@@ -155,7 +167,35 @@
                 document.getElementById(prefix + '_tahun_ajaran_id').addEventListener('change', () => filterPeriod(prefix, true));
                 document.getElementById(prefix + '_semester_id').addEventListener('change', () => setDates(prefix, true));
                 filterPeriod(prefix);
+
+                const mapel = document.getElementById(prefix + '_mapel_id');
+                const jp = document.getElementById(prefix + '_jp_per_minggu');
+                const fillJpFromMapel = () => {
+                    jp.value = mapel.selectedOptions[0]?.dataset.bebanJam || '';
+                };
+                mapel.addEventListener('change', fillJpFromMapel);
+                if (!jp.value) {
+                    fillJpFromMapel();
+                }
             });
+
+            const importTahun = document.getElementById('import_tahun_ajaran_id');
+            const importSemester = document.getElementById('import_semester_id');
+            const filterImportSemester = () => {
+                Array.from(importSemester.options).forEach(function (option) {
+                    const unavailable = option.value !== '' && option.dataset.tahun !== importTahun.value;
+                    option.hidden = unavailable;
+                    option.disabled = unavailable;
+                });
+                if (!importSemester.value || importSemester.selectedOptions[0]?.disabled) {
+                    const options = Array.from(importSemester.options).filter(option => option.value !== '' && !option.disabled);
+                    importSemester.value = (options.find(option => option.dataset.aktif === '1') || options[0])?.value || '';
+                }
+            };
+            importTahun.addEventListener('change', filterImportSemester);
+            filterImportSemester();
+            InforaModals.setup('modalImportPenugasan', { cancelBtnId: 'btnCancelImportPenugasan' });
+            InforaModals.bindOpenButton('btnOpenImportPenugasan', 'modalImportPenugasan');
 
             InforaModals.setup('modalCreatePenugasan', { cancelBtnId: 'btnCancelCreatePenugasan' });
             InforaModals.bindOpenButton('btnOpenCreatePenugasan', 'modalCreatePenugasan');

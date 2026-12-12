@@ -9,10 +9,12 @@ use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\NamedRange;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use PhpOffice\PhpSpreadsheet\Writer\Csv;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -152,6 +154,8 @@ class SpreadsheetService
 
         // 3. Tambahkan Data Validation (Dropdown) jika didefinisikan
         $validations = (array) ($options['validations'] ?? []);
+        $dropdownSheet = null;
+        $dropdownColumn = 1;
         if (! empty($validations) && $format === 'xlsx') {
             foreach ($validations as $headerTarget => $validationConfig) {
                 $targetCol = null;
@@ -190,7 +194,22 @@ class SpreadsheetService
                 $validation->setPrompt($prompt);
                 $validation->setErrorTitle('Pilihan Tidak Valid');
                 $validation->setError('Nilai harus dipilih dari daftar yang tersedia.');
-                $validation->setFormula1('"'.implode(',', $optionsList).'"');
+                $formula = '"'.implode(',', $optionsList).'"';
+                if (mb_strlen($formula) > 255) {
+                    if ($dropdownSheet === null) {
+                        $dropdownSheet = $spreadsheet->createSheet();
+                        $dropdownSheet->setTitle('Pilihan Dropdown');
+                        $dropdownSheet->setSheetState(Worksheet::SHEETSTATE_HIDDEN);
+                    }
+                    $sourceColumn = Coordinate::stringFromColumnIndex($dropdownColumn++);
+                    $sourceRow = 1;
+                    foreach ($optionsList as $option) {
+                        $dropdownSheet->setCellValueExplicit($sourceColumn.$sourceRow++, (string) $option, DataType::TYPE_STRING);
+                    }
+                    $formula = 'INFORA_OPTIONS_'.$colLetter;
+                    $spreadsheet->addNamedRange(new NamedRange($formula, $dropdownSheet, '$'.$sourceColumn.'$1:$'.$sourceColumn.'$'.count($optionsList)));
+                }
+                $validation->setFormula1($formula);
 
                 $maxValidationRow = (int) ($options['max_validation_row'] ?? 500);
                 $sheet->setDataValidation("{$colLetter}2:{$colLetter}{$maxValidationRow}", $validation);

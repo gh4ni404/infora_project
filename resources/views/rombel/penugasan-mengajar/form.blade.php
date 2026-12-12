@@ -31,9 +31,13 @@
     <x-form-select name="mapel_id" :id="$inputPrefix . '_mapel_id'" label="Mata Pelajaran"
         placeholder="Pilih mata pelajaran" :options="$mapels->mapWithKeys(fn ($mapel) => [
             $mapel->id => $mapel->nama . ($mapel->is_active ? '' : ' [Nonaktif]'),
-        ])" required />
+        ])"
+        :option-attributes="$mapels->mapWithKeys(fn ($mapel) => [
+            $mapel->id => ['data-beban-jam' => $mapel->beban_jam],
+        ])->all()" required />
     <x-form-input name="jp_per_minggu" :id="$inputPrefix . '_jp_per_minggu'" label="JP per Minggu"
-        type="number" min="1" max="255" required hint="Jumlah jam pelajaran yang dialokasikan setiap minggu." />
+        type="number" min="1" max="255" required
+        hint="Terisi otomatis dari beban jam mata pelajaran dan dapat disesuaikan dengan pembagian tugas." />
 </div>
 
 <div class="form-section-label">Masa Berlaku</div>

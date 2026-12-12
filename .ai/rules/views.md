@@ -23,7 +23,7 @@ Before writing manual HTML markup or wrapper structures, always consult `docs/CO
 
 Follow [development-decisions.md](development-decisions.md) for shared component fixes and action-column permissions. Centralize behavior that affects all component users; preserve slot content and avoid rebuilding its HTML with a PHP DOM parser just to hide columns.
 
-Import modal validation recovery uses the component's `_modal_id` marker and `InforaModals.reopenOnError()`. Keep the normal page-level helper call; do not add a separate conditional `InforaModals.open()` block for each import feature.
+For import modal validation recovery, read [modal-validation-recovery.md](modal-validation-recovery.md). It governs helper inspection, originating-form metadata, centralized reopening, and regression coverage.
 
 When designing or adapting Blade components, strictly maintain a lean, intuitive, and clean API:
 - **No Speculative Props (KISS & YAGNI)**: Only introduce props that fulfill concrete, immediate requirements. Do not bloat components with dozens of speculative styling or format options that can be handled by standard classes or defaults.

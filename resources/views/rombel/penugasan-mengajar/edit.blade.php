@@ -6,4 +6,9 @@
     <x-form-input type="hidden" name="lock_version" id="edit_lock_version" />
     <x-form-error name="lock_version" />
     @include('rombel.penugasan-mengajar.form', ['inputPrefix' => 'edit'])
+
+    <x-slot:footer>
+        <button type="button" class="btn-secondary" id="btnCancelEditPenugasan">Batal</button>
+        <button type="submit" class="btn-primary" id="btnSubmitEditPenugasan">Simpan Perubahan</button>
+    </x-slot:footer>
 </x-modal>

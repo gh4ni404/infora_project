@@ -527,9 +527,13 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 ### 35. Penugasan Mengajar
 - **Lokasi:** **ADMINISTRASI → Rombel & Bimbingan → Penugasan Mengajar**, memakai rute menu `rombel.penugasan-mengajar` dan halaman `rombel.penugasan-mengajar.index`.
 - **Data:** Guru pengampu, kelas, mapel, tahun ajaran, semester, jumlah JP per minggu, tanggal mulai/selesai, status, dan keterangan. Seluruh referensi menggunakan master yang sudah ada.
+- **JP per Minggu:** Memilih mapel otomatis mengisi nilai awal dari beban jam mata pelajaran dan tetap memungkinkan penyesuaian. Modal edit memakai JP tersimpan; input pengguna dipertahankan setelah validasi gagal. Perubahan beban jam master tidak mengubah penugasan lama secara otomatis.
 - **Pengelolaan:** Modal tambah, ubah, dan konfirmasi hapus; pencarian guru/mapel/kelas; filter periode, guru, kelas, dan status; ringkasan mengikuti filter.
+- **Import Excel:** Pilih tahun ajaran dan semester pada modal `rombel.penugasan-mengajar.import`. Template `rombel.penugasan-mengajar.template` memuat Identitas Guru (NIK), Kode Kelas, Kode Mapel, JP per Minggu, Tanggal Mulai, dan Tanggal Selesai; tiga kolom pertama wajib. Excel/XLS/CSV maksimal 5 MB diterima. JP kosong memakai beban mapel untuk data baru atau JP lama untuk pembaruan; tanggal kosong mengikuti rentang semester. Guru, kelas, mapel, semester, dan kedua tanggal yang sama memperbarui data dengan izin Ubah. ID, status, dan keterangan lama dipertahankan. Hasil menampilkan jumlah baru/diperbarui/dilewati dan maksimal 10 rincian kesalahan; modal memakai pemulihan validasi terpusat.
 - **Integritas:** Sekolah dan tahun ajaran harus konsisten, masa berlaku berada dalam semester, dan penugasan aktif yang sama tidak boleh bertumpang tindih. Perubahan/hapus dari formulir lama ditolak melalui pemeriksaan versi; master dan periode terkait tetap terlindungi.
+- **Dropdown template:** Identitas Guru, Kode Kelas, dan Kode Mapel menyediakan daftar pilihan data aktif sekolah sampai baris 500 melalui konfigurasi `options` yang sama dengan template GTK/Murid/Mapel. Identitas guru menggunakan NIK saja; layanan spreadsheet otomatis menyediakan named range dengan sel sumber terisi untuk daftar yang panjang.
 - **Pengujian:** [PenugasanMengajarTest](../tests/Feature/PenugasanMengajarTest.php) mencakup alur berhasil, validasi, izin CRUD, isolasi sekolah, duplikasi, versi, dan integrasi navigasi.
+- **Pengujian impor:** [PenugasanMengajarImportTest](../tests/Feature/PenugasanMengajarImportTest.php) mencakup isi pilihan dropdown pada XLSX dan pemilihannya untuk impor, sumber daftar yang panjang, referensi, periode, JP, tanggal, pembaruan, hak akses, duplikasi, berkas tidak valid, serta pemulihan modal.
 
 ---
 

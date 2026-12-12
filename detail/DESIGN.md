@@ -263,6 +263,7 @@ erDiagram
   - **Sinkronisasi Zona Waktu Server:** Seluruh konfigurasi PHP (`docker/php/php.ini`), Nginx, dan aplikasi Laravel diselaraskan pada zona waktu **`Asia/Makassar`** (WITA / GMT+8).
 - **Arsitektur Layanan Universal Spreadsheet (`SpreadsheetService`):**
   - Layanan terpusat modular `App\Services\SpreadsheetService` untuk standarisasi pembuatan template, streaming ekspor, dan pembacaan berkas spreadsheet (.xlsx, .xls, .csv) di seluruh modul platform (GTK, Murid, Rombel, Nilai, dll.).
+  - Dropdown template menerima daftar pilihan melalui `validations.options`. Layanan menulis daftar pendek langsung ke validasi Excel dan otomatis menyediakan named range berisi opsi pada lembar tersembunyi ketika daftar melebihi 255 karakter.
   - Streaming ekspor via `php://output` untuk mencegah kehabisan memori RAM saat mengekspor dataset dalam jumlah besar.
   - Preservasi tipe data teks numerik panjang (`DataType::TYPE_STRING`) via `setCellValueExplicit()` guna mencegah korupsi format, pemotongan digit, atau konversi otomatis ke notasi ilmiah (`7.308E+15`) pada data NIK (16 digit), NIP (18 digit), NUPTK (16 digit), dan nomor telepon.
   - Proteksi sanitasi terhadap kerentanan *CSV / Spreadsheet Formula Injection* (`stripFormulaInjection`) untuk menyaring karakter berbahaya (`=`, `+`, `-`, `@`, `\t`, `\r`).

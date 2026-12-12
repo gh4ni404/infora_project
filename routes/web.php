@@ -127,6 +127,8 @@ Route::middleware(['auth', 'super_admin'])->group(function () {
             'kelas' => 'kelas',
         ])->except(['show', 'create']);
         Route::post('kelas/{kelas}/toggle-status', [KelasController::class, 'toggleStatus'])->name('kelas.toggle-status');
+        Route::get('penugasan-mengajar/template', [PenugasanMengajarController::class, 'template'])->name('penugasan-mengajar.template');
+        Route::post('penugasan-mengajar/import', [PenugasanMengajarController::class, 'import'])->name('penugasan-mengajar.import');
         Route::resource('penugasan-mengajar', PenugasanMengajarController::class)
             ->parameters(['penugasan-mengajar' => 'penugasan'])->except(['show', 'create']);
     });

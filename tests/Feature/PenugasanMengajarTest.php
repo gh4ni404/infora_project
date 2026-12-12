@@ -102,10 +102,16 @@ test('an operator with create permission can create an assignment', function () 
 test('the page renders assignment details and modal forms', function () {
     ['user' => $user, 'data' => $data] = penugasanMengajarContext();
     $penugasan = PenugasanMengajar::factory()->create([...$data, 'keterangan' => 'Pembagian tugas semester ganjil']);
+    $penugasan->mapel->update(['beban_jam' => 6]);
 
     $this->actingAs($user)->get(route('rombel.penugasan-mengajar.index'))->assertOk()
         ->assertSee('Penugasan Mengajar')->assertSee('Pembagian tugas semester ganjil')
         ->assertSee('modalCreatePenugasan')->assertSee('modalEditPenugasan')->assertSee('modalDeletePenugasan')
+        ->assertSeeInOrder(['id="create_mapel_id"', 'data-beban-jam="6"', 'id="edit_mapel_id"', 'data-beban-jam="6"'], false)
+        ->assertSeeInOrder([
+            'id="formCreatePenugasan"', 'id="btnCancelCreatePenugasan"', 'id="btnSubmitCreatePenugasan"',
+            'id="formEditPenugasan"', 'id="btnCancelEditPenugasan"', 'id="btnSubmitEditPenugasan"',
+        ], false)
         ->assertViewHas('selectedSemesterId', $penugasan->semester_id);
 });
 

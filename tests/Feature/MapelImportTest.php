@@ -102,6 +102,8 @@ test('the template contains the required columns and school scoped references', 
     ]);
     expect($spreadsheet->getSheet(0)->getHighestDataColumn())->toBe('E');
     expect($spreadsheet->getSheetCount())->toBe(2);
+    expect($spreadsheet->getSheet(0)->getDataValidation('C2')->getFormula1())
+        ->toBe('"Umum,Kejuruan / Peminatan,Muatan Lokal,Pilihan"');
     expect($spreadsheet->getSheet(1)->getCell('B2')->getValue())->toBe('IPA');
     expect($spreadsheet->getSheet(1)->getCell('B3')->getValue())->toBeNull();
     $spreadsheet->disconnectWorksheets();

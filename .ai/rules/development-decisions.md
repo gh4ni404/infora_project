@@ -11,7 +11,7 @@ Aturan ini berlaku saat mengusulkan pengembangan, memperbaiki bug, dan meninjau 
 
 ## 2. Kerjakan lingkup yang diminta dengan kode langsung
 
-- Cari dan gunakan komponen, helper, serta alur yang sudah tersedia sebelum membuat implementasi baru.
+- Cari, baca, dan gunakan komponen, helper, serta alur yang sudah tersedia sebelum membuat implementasi baru. Periksa parameter, kondisi, dan kemampuan sebenarnya; lengkapi mekanisme bersama jika kebutuhan belum tercakup sebelum menambah penanganan khusus di halaman.
 - Pilih perubahan terkecil yang menyelesaikan seluruh perilaku yang diminta. Hindari helper, lapisan abstraksi, props, alias, fallback, retry, dan normalisasi tambahan tanpa kebutuhan nyata. Pertahankan validasi bisnis dan kontrol akses yang memang diperlukan.
 - Jangan menambah kolom, filter, menu, dependensi, atau fitur lain di luar kebutuhan pengguna.
 - Saat pengguna menolak suatu pendekatan, lepaskan pendekatan itu dan periksa kembali tujuan yang masih berlaku. Jangan menggantinya dengan kerumitan serupa atau menghilangkan isi tabel/formulir yang tetap dibutuhkan.
@@ -22,7 +22,7 @@ Aturan ini berlaku saat mengusulkan pengembangan, memperbaiki bug, dan meninjau 
 - Jika bug berlaku pada halaman-halaman yang memakai komponen yang sama, perbaikannya harus dipusatkan pada komponen tersebut. Jangan menyelesaikannya hanya pada satu halaman atau menyalin pemeriksaan yang sama ke setiap view.
 - Untuk tabel, tangani header, sel baris, dan `colspan` baris kosong/ringkasan secara selaras. Periksa variasi markup yang sudah dipakai serta halaman dengan lebih dari satu tabel.
 - Pertahankan isi slot dan perilaku toolbar, footer, serta modal yang sudah ada.
-- Untuk membuka kembali modal impor setelah validasi gagal, gunakan `InforaModals.reopenOnError()` dan penanda asal `_modal_id` yang disediakan komponen modal. Jangan menambahkan blok `@if` dan `InforaModals.open()` khusus impor di setiap halaman atau penanda terpisah per fitur.
+- Untuk membuka kembali modal impor setelah validasi gagal, wajib mengikuti [aturan pemeriksaan helper dan pemulihan modal](modal-validation-recovery.md). Identitas formulir asal, pemilihan modal, dan pengujian perilaku diatur di sana.
 - **Dilarang mem-parsing dan membangun ulang seluruh HTML slot menggunakan PHP `DOMDocument`, `Dom\HTMLDocument`, atau `XPath` hanya untuk menyembunyikan kolom Aksi.** Gunakan pengecekan Blade dan penanganan tampilan sederhana pada komponen.
 - Ikuti [aturan komponen Blade](../../.agents/rules/standard-blade-components-ecosystem.md) dan [katalog komponen](../../docs/COMPONENTS.md).
 
