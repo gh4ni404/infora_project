@@ -11,8 +11,10 @@ use App\Models\SubMenu;
 use App\Models\User;
 use App\Models\UserMenuPermission;
 use App\Support\AdminAccountManager;
+use App\Support\SidebarCache;
 use App\View\Composers\SidebarComposer;
 use Database\Seeders\MenuAccessTemplateSeeder;
+use Database\Seeders\SchoolAdminTemplateSeeder;
 
 beforeEach(function () {
     $this->superAdmin = User::factory()->create([
@@ -245,6 +247,157 @@ test('admin_sekolah template is seeded and can be applied to school admin', func
     expect($admin->user_type)->toBe('admin');
     expect($admin->menuPermissions)->not->toBeEmpty();
     expect($admin->hasMenuAccess($menu, 'view'))->toBeTrue();
+});
+
+test('school admin templates appear in configuration and user selection with operational permissions', function () {
+    $module = Module::factory()->create(['name' => 'ADMINISTRASI']);
+    $menu = Menu::factory()->for($module)->create();
+    $subMenu = SubMenu::factory()->for($menu)->create();
+    $systemModule = Module::factory()->create(['name' => 'PENGATURAN SISTEM']);
+    $systemMenu = Menu::factory()->for($systemModule)->create();
+
+    SidebarCache::getRoleTemplates();
+    $this->seed(MenuAccessTemplateSeeder::class);
+
+    $templatesPage = $this->actingAs($this->superAdmin)
+        ->get(route('sistem.user.index', ['tab' => 'templates']))->assertOk();
+    $school = School::factory()->smk()->create();
+    $admin = AdminAccountManager::createOrSyncAdmin($school);
+    $userPage = $this->get(route('sistem.user.user', $admin))->assertOk();
+
+    foreach (['sd' => 'SD', 'smp' => 'SMP', 'sma' => 'SMA', 'smk' => 'SMK', 'mi' => 'MI', 'mts' => 'MTs', 'ma' => 'MA'] as $key => $label) {
+        $templatesPage->assertSee('Admin '.$label);
+        $userPage->assertSee('Admin '.$label);
+        $this->assertDatabaseHas('menu_access_templates', [
+            'role_key' => 'admin_sekolah_'.$key,
+            'role_name' => 'Admin '.$label,
+            'role_category' => 'admin',
+            'menu_id' => $menu->id,
+            'sub_menu_id' => $subMenu->id,
+            'can_view' => true,
+            'can_create' => true,
+            'can_edit' => true,
+            'can_delete' => true,
+        ]);
+        $this->assertDatabaseMissing('menu_access_templates', [
+            'role_key' => 'admin_sekolah_'.$key,
+            'menu_id' => $systemMenu->id,
+        ]);
+    }
+});
+
+test('super admin can configure and apply a school level template independently', function () {
+    $module = Module::factory()->create(['name' => 'ADMINISTRASI']);
+    $menu = Menu::factory()->for($module)->create();
+    $this->seed(MenuAccessTemplateSeeder::class);
+    $school = School::factory()->smk()->create();
+    $admin = AdminAccountManager::createOrSyncAdmin($school);
+
+    $this->actingAs($this->superAdmin)->get(route('sistem.user.template', 'admin_sekolah_smk'))
+        ->assertOk()->assertSee('Admin SMK');
+    $this->put(route('sistem.user.template.update', 'admin_sekolah_smk'), [
+        'role_name' => 'Admin SMK',
+        'role_category' => 'admin',
+        'permissions' => [['menu_id' => $menu->id, 'can_view' => '1']],
+    ])->assertRedirect(route('sistem.user.index', ['tab' => 'templates']))->assertSessionHasNoErrors();
+
+    $this->post(route('sistem.user.user.apply-template', $admin), ['role_key' => 'admin_sekolah_smk'])
+        ->assertRedirect()->assertSessionHas('success');
+
+    $this->assertDatabaseHas('user_menu_permissions', [
+        'user_id' => $admin->id,
+        'menu_id' => $menu->id,
+        'can_view' => true,
+        'can_create' => false,
+        'can_edit' => false,
+        'can_delete' => false,
+    ]);
+    $this->assertDatabaseHas('menu_access_templates', [
+        'role_key' => 'admin_sekolah_sma',
+        'menu_id' => $menu->id,
+        'can_create' => true,
+        'can_edit' => true,
+        'can_delete' => true,
+    ]);
+});
+
+test('reseeding preserves customized school templates and existing admin permissions', function () {
+    $module = Module::factory()->create(['name' => 'ADMINISTRASI']);
+    $menu = Menu::factory()->for($module)->create();
+    $this->seed(MenuAccessTemplateSeeder::class);
+    $school = School::factory()->smk()->create();
+    $admin = AdminAccountManager::createOrSyncAdmin($school);
+
+    $this->actingAs($this->superAdmin)->put(route('sistem.user.template.update', 'admin_sekolah_smk'), [
+        'role_name' => 'Admin SMK Terbatas',
+        'role_category' => 'admin',
+        'permissions' => [],
+    ])->assertRedirect(route('sistem.user.index', ['tab' => 'templates']))->assertSessionHasNoErrors();
+    $configuredTemplates = MenuAccessTemplate::where('role_key', 'admin_sekolah_smk')->get()->toArray();
+
+    $this->seed(MenuAccessTemplateSeeder::class);
+
+    expect(MenuAccessTemplate::where('role_key', 'admin_sekolah_smk')->get()->toArray())->toBe($configuredTemplates);
+    expect(AdminAccountManager::createOrSyncAdmin($school)->hasMenuAccess($menu, 'create'))->toBeTrue();
+
+    $newAdmin = User::factory()->create(['school_id' => $school->id, 'user_type' => 'admin']);
+    AdminAccountManager::applyDefaultPermissions($newAdmin);
+
+    expect($newAdmin->hasMenuAccess($menu, 'view'))->toBeFalse();
+    $this->assertDatabaseMissing('user_menu_permissions', ['user_id' => $newAdmin->id, 'can_view' => true]);
+});
+
+test('new school admins receive the template matching their school level', function (string $schoolType, string $roleKey) {
+    $school = School::factory()->create(['school_type' => $schoolType]);
+    $menu = Menu::factory()->create();
+    MenuAccessTemplate::create([
+        'role_key' => 'admin_sekolah', 'role_name' => 'Admin Sekolah', 'role_category' => 'admin',
+        'menu_id' => $menu->id, 'can_view' => true, 'can_create' => true, 'can_edit' => true, 'can_delete' => true,
+    ]);
+    MenuAccessTemplate::create([
+        'role_key' => $roleKey, 'role_name' => 'Admin Jenjang', 'role_category' => 'admin',
+        'menu_id' => $menu->id, 'can_view' => true, 'can_create' => false, 'can_edit' => false, 'can_delete' => false,
+    ]);
+
+    $admin = AdminAccountManager::createOrSyncAdmin($school);
+
+    $this->assertDatabaseHas('user_menu_permissions', [
+        'user_id' => $admin->id, 'menu_id' => $menu->id,
+        'can_view' => true, 'can_create' => false, 'can_edit' => false, 'can_delete' => false,
+    ]);
+})->with([
+    'SD' => ['SD', 'admin_sekolah_sd'],
+    'SMP' => ['SMP', 'admin_sekolah_smp'],
+    'SMA' => ['SMA', 'admin_sekolah_sma'],
+    'SMK' => ['SMK', 'admin_sekolah_smk'],
+    'MI' => ['MI', 'admin_sekolah_mi'],
+    'MTs' => ['MTs', 'admin_sekolah_mts'],
+    'MA' => ['MA', 'admin_sekolah_ma'],
+    'normalized school type' => [' smk ', 'admin_sekolah_smk'],
+]);
+
+test('school admins use the general template when a school level template is unavailable', function (string $schoolType) {
+    $school = School::factory()->create(['school_type' => $schoolType]);
+    $menu = Menu::factory()->create();
+    MenuAccessTemplate::create([
+        'role_key' => 'admin_sekolah', 'role_name' => 'Admin Sekolah', 'role_category' => 'admin',
+        'menu_id' => $menu->id, 'can_view' => true, 'can_create' => true,
+    ]);
+
+    $admin = AdminAccountManager::createOrSyncAdmin($school);
+
+    $this->assertDatabaseHas('user_menu_permissions', [
+        'user_id' => $admin->id, 'menu_id' => $menu->id, 'can_view' => true, 'can_create' => true,
+    ]);
+})->with(['missing school template' => 'SMA', 'custom school level' => 'PAUD']);
+
+test('school admin templates remain configurable without a general template', function () {
+    $this->seed(SchoolAdminTemplateSeeder::class);
+
+    $this->assertDatabaseCount('menu_access_templates', 7);
+    $this->assertDatabaseMissing('menu_access_templates', ['can_view' => true]);
+    $this->actingAs($this->superAdmin)->get(route('sistem.user.template', 'admin_sekolah_sd'))
+        ->assertOk()->assertSee('Admin SD');
 });
 
 test('createOrSyncAdmin preserves existing permissions when syncing existing admin user', function () {

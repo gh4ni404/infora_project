@@ -273,6 +273,12 @@ test('infora:setup-school sets up core seeders, single school, and admin with wi
         'user_type' => 'admin',
     ]);
 
+    $this->assertDatabaseHas('menu_access_templates', [
+        'role_key' => 'admin_sekolah_sma',
+        'role_name' => 'Admin SMA',
+        'role_category' => 'admin',
+    ]);
+
     $this->assertDatabaseCount('provinsi', 0);
 
     // Menjalankan ulang tanpa --force harus ditolak

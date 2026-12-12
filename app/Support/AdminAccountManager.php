@@ -69,13 +69,18 @@ class AdminAccountManager
     }
 
     /**
-     * Menyalin matriks hak akses dari template peran 'admin_sekolah' ke akun user.
+     * Menyalin matriks hak akses admin sesuai jenjang sekolah ke akun user.
      */
     public static function applyDefaultPermissions(User $user): void
     {
+        $schoolType = strtolower(trim($user->school?->school_type ?? ''));
         $templates = MenuAccessTemplate::query()
-            ->where('role_key', 'admin_sekolah')
+            ->where('role_key', 'admin_sekolah_'.$schoolType)
             ->get();
+
+        if ($templates->isEmpty()) {
+            $templates = MenuAccessTemplate::query()->where('role_key', 'admin_sekolah')->get();
+        }
 
         if ($templates->isEmpty()) {
             return;

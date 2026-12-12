@@ -184,5 +184,7 @@ class MenuAccessTemplateSeeder extends Seeder
                 }
             }
         }
+
+        $this->call(SchoolAdminTemplateSeeder::class);
     }
 }
