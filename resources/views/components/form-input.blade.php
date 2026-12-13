@@ -35,6 +35,10 @@
             </label>
         @endif
 
+        @isset($suffix)
+            <div class="toolbar-nav">
+        @endisset
+
         <input
             type="{{ $type }}"
             name="{{ $name }}"
@@ -43,6 +47,11 @@
             @if ($required) required @endif
             {{ $attributes->merge(['class' => 'form-input' . ($hasError ? ' border-danger' : '')]) }}
         >
+
+        @isset($suffix)
+                {{ $suffix }}
+            </div>
+        @endisset
 
         @if ($hint)
             <div class="form-hint">{{ $hint }}</div>

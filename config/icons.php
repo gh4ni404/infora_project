@@ -135,7 +135,7 @@ return [
             'name' => 'book-open',
             'label' => 'Buku Terbuka / Kurikulum',
             'category' => 'akademik',
-            'keywords' => 'buku terbuka kurikulum pelajaran materi baca silabus',
+            'keywords' => 'buku terbuka kurikulum pembelajaran pelajaran belajar mengajar materi bahan ajar jurnal kbm baca silabus',
         ],
         [
             'name' => 'book-closed',

@@ -1,6 +1,6 @@
 # 🧩 Panduan Lengkap Blade Components — INFORA
 
-Dokumentasi resmi ini merangkum seluruh **27 Anonymous Blade Components** yang tersedia di aplikasi **INFORA** ([`resources/views/components/`](../resources/views/components/)). Komponen-komponen ini dirancang untuk memastikan konsistensi antarmuka pengguna (UI/UX), mereduksi pengulangan kode (*boilerplate*), dan menyatu secara native dengan sistem desain di [`resources/css/app.css`](../resources/css/app.css).
+Dokumentasi resmi ini merangkum seluruh **28 Anonymous Blade Components** yang tersedia di aplikasi **INFORA** ([`resources/views/components/`](../resources/views/components/)). Komponen-komponen ini dirancang untuk memastikan konsistensi antarmuka pengguna (UI/UX), mereduksi pengulangan kode (*boilerplate*), dan menyatu secara native dengan sistem desain di [`resources/css/app.css`](../resources/css/app.css).
 
 ---
 
@@ -8,6 +8,7 @@ Dokumentasi resmi ini merangkum seluruh **27 Anonymous Blade Components** yang t
 
 1. [Komponen Form dan Input](#-1-komponen-form--input)
    - [`<x-form-input>`](#x-form-input)
+   - [`<x-time-picker>`](#x-time-picker)
    - [`<x-form-select>`](#x-form-select)
    - [`<x-form-textarea>`](#x-form-textarea)
    - [`<x-form-checkbox>`](#x-form-checkbox)
@@ -76,6 +77,7 @@ Komponen universal untuk input teks, angka, password, email, tanggal, maupun inp
 
 #### Slots
 - **`{{ $slot }}`**: Konten tambahan di dalam pembungkus `.form-group` (diletakkan di bagian paling bawah setelah pesan error).
+- **`<x-slot:suffix>`**: Tombol atau konten di sebelah input, menggunakan pembungkus `toolbar-nav`. Pembungkus hanya dirender jika slot tersedia.
 
 #### Contoh Penggunaan
 ```blade
@@ -101,6 +103,28 @@ Komponen universal untuk input teks, angka, password, email, tanggal, maupun inp
 {{-- Input Hidden (Otomatis tanpa wrapper .form-group) --}}
 <x-form-input type="hidden" name="school_id" :value="$selectedSchoolId" />
 ```
+
+---
+
+### `<x-time-picker>`
+
+Pemilih waktu 24 jam dengan ikon jam, pratinjau, dan dua daftar angka yang dapat digulir: jam 00–23 serta menit 00–59. Komponen menggunakan `<x-form-input>` untuk label, nilai, kewajiban pengisian, dan pesan validasi.
+
+| Prop | Tipe | Default | Deskripsi |
+| --- | --- | --- | --- |
+| `name` | `string` | Wajib | Nama field yang dikirim ke server. |
+| `label` | `string` | Wajib | Label input dan pemilih waktu. |
+| `id` | `string` | `$name` | ID unik input dan panel. |
+| `value` | `string\|null` | `null` | Nilai awal `HH:MM`; `old($name)` diprioritaskan. |
+| `required` | `bool` | `false` | Kewajiban pengisian input. |
+
+```blade
+<x-time-picker name="jam_mulai" id="create_jam_mulai" label="Jam Mulai" required />
+```
+
+[time-picker.js](../resources/js/time-picker.js) dimuat oleh `app.js` dan menginisialisasi komponen saat `DOMContentLoaded`. Klik input/ikon atau Enter, Spasi, dan ArrowDown membuka panel. Pilihan lengkap langsung memperbarui nilai serta mengirim event `input` dan `change`; angka terpilih ditandai. Tombol Selesai, klik/fokus di luar, atau Escape menutup panel. Escape pada panel tidak menutup modal formulir. Daftar mendukung ArrowUp/ArrowDown/Home/End dan fokus pada pilihan saat ini. Nilai kosong menunggu pilihan pengguna; waktu bawaan tidak dibuat.
+
+Gaya memakai kelas bersama `picker-*` dalam [app.css](../resources/css/app.css). Atribut tambahan diteruskan ke input. Pengujian komponen ada di [BladeComponentsTest](../tests/Feature/BladeComponentsTest.php) dan interaksi di [TimePicker.test.js](../tests/Unit/TimePicker.test.js).
 
 ---
 
@@ -1045,7 +1069,7 @@ Digunakan saat modal bertindak sebagai konfirmasi untuk formulir utama halaman (
 #### Contoh 6: Preset Modal Impor Spreadsheet (`name="import"`)
 Modal serbaguna untuk mengunggah berkas Excel/CSV massal. Slot opsional dapat memuat field tambahan, misalnya `<x-form-select>` tahun ajaran pada impor Data Kelas, tanpa membuat formulir terpisah.
 
-Preset import otomatis menyertakan input hidden `_modal_id` dengan ID modal asal. Setelah validasi gagal, komponen menambahkan atribut `data-modal-reopen` hanya pada modal yang sesuai dengan `old('_modal_id')`. Nilai penanda masing-masing formulir tetap memakai ID modalnya sendiri. Pemulihan dijalankan oleh `InforaModals.reopenOnError()`; halaman tidak perlu menambahkan blok khusus untuk membuka modal impor.
+Formulir modal standar, import, delete, dan confirm otomatis menyertakan input hidden `_modal_id` dengan ID modal asal. Komponen menghitung `$shouldReopen` sekali: harus ada error, metadata asal tidak null/kosong, dan nilainya cocok dengan ID modal. Atribut `data-modal-reopen` hanya diberikan pada modal tersebut. Nilai penanda masing-masing formulir tetap memakai ID modalnya sendiri. Pemulihan dijalankan oleh `InforaModals.reopenOnError()`; halaman tidak perlu menambahkan blok khusus untuk membuka modal impor.
 
 Contoh penggunaan tanpa field tambahan:
 
@@ -1145,7 +1169,7 @@ Aplikasi INFORA dilengkapi modul JavaScript terpusat untuk mempermudah manipulas
 ### `InforaModals`
 Mengelola pembukaan, penutupan, klik backdrop, penekanan tombol Escape, serta pengisian data otomatis pada form Edit dan Delete.
 
-`reopenOnError({ create, edit })` memprioritaskan modal asal yang ditandai komponen dengan `data-modal-reopen`. Jika tidak ada penanda, helper memilih modal edit untuk metode PUT/PATCH dan modal create untuk metode lainnya. Halaman cukup mengatur `window.hasValidationErrors`, `window.errorMethod`, dan memanggil helper yang sama sekali; pengenalan formulir impor berada di komponen modal.
+`reopenOnError({ create, edit })` memprioritaskan modal asal yang ditandai komponen dengan `data-modal-reopen`. Jika tidak ada penanda, helper memilih modal edit untuk metode PUT/PATCH dan modal create untuk metode lainnya. Halaman cukup mengatur `window.hasValidationErrors`, `window.errorMethod`, dan memanggil helper yang sama sekali; pengenalan formulir asal berada di komponen modal, termasuk penggantian pertemuan jadwal.
 
 ```javascript
 document.addEventListener('DOMContentLoaded', function () {

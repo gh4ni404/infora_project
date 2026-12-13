@@ -23,6 +23,7 @@
     --infora-brand-soft: #EFF6FF;
     --infora-brand-border: #BFDBFE;
     --infora-brand-text: #1E40AF;
+    --infora-text-on-brand: #FFFFFF;
 
     /* Typography and Contrast (WCAG High Readability) */
     --infora-text-main: #0F172A;
@@ -1206,6 +1207,96 @@ body {
     right: 0;
     width: 100%;
     min-width: 0;
+}
+
+.dropdown-menu.picker-panel {
+    padding: 0.625rem;
+}
+
+.picker-header,
+.picker-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.picker-header {
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--infora-border-light);
+}
+
+.picker-title,
+.picker-column-label {
+    color: var(--infora-text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.picker-value {
+    color: var(--infora-text-main);
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.picker-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding-top: 0.625rem;
+}
+
+.picker-column-label {
+    padding-bottom: 0.375rem;
+    text-align: center;
+}
+
+.picker-options {
+    height: 6rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--infora-border) transparent;
+    border-radius: 0.5rem;
+    background-color: var(--infora-surface-muted);
+    padding: 0.25rem;
+}
+
+.picker-option {
+    display: block;
+    width: 100%;
+    padding: 0.375rem 0.5rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background-color: transparent;
+    color: var(--infora-text-main);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.picker-option:hover {
+    background-color: var(--infora-brand-soft);
+}
+
+.picker-option.is-selected {
+    background-color: var(--infora-brand-primary);
+    color: var(--infora-text-on-brand);
+    font-weight: 600;
+}
+
+.picker-option:focus-visible {
+    outline: 2px solid var(--infora-brand-primary);
+    outline-offset: -2px;
+}
+
+.picker-footer {
+    margin-top: 0.5rem;
+}
+
+.picker-footer .btn-primary {
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
 }
 
 @keyframes dropdownSlideDown {

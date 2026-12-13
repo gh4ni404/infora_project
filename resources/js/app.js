@@ -8,6 +8,7 @@ import './infora-modals';
 import './permission-matrix';
 import './infora-wilayah';
 import './infora-validation';
+import './time-picker';
 
 document.addEventListener('DOMContentLoaded', () => {
     // Password visibility toggle

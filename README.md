@@ -83,6 +83,7 @@ INFORA menghadirkan ekosistem terpadu yang dirancang khusus untuk memenuhi stand
 - 🗂️ **Navigasi Dinamis, Progres Realtime dan Tata Kelola Menu Akses:** Hierarki navigasi sistem (Modul ➔ Menu ➔ Sub-Menu) berbasis data, otorisasi granular *user-centric*, modul `PermissionMatrix`, template peran dinamis, fallback *Zero Dead Links* dengan pelacakan progres fitur realtime, serta standardisasi rute `.index`.
 - 📸 **Pendaftaran Wajah & Absensi Murid Face Recognition:** Registrasi multi-sampel wajah peserta didik (`/pendaftaran_muka`) dan kiosk absensi harian dengan caching descriptor wajah serta CLI pemeliharaan foto (`infora:prune-attendance-photos`).
 - **Absensi QR Harian dan Per Pelajaran:** Daftarkan dan unduh kartu QR murid di `/konfigurasi-sekolah/regis-qr`, kemudian pindai melalui kamera atau scanner USB di `/absensi-kbm/qrscan`. Mendukung masuk/pulang harian, sesi kelas dan mata pelajaran, serta suara penyebutan nama setelah kehadiran berhasil dicatat.
+- **Jadwal Pelajaran Terintegrasi:** Jadwal mingguan manual pada **Akademik → Pembelajaran → Jadwal Pelajaran** (`pembelajaran.jadwal-ajar.index`) memakai Penugasan Mengajar, validasi bentrok/alokasi JP, dan Kalender Akademik. Guru membuka pertemuan hari ini; scanner QR memakai sesi yang sama. Peserta, waktu, guru pelaksana, serta pembatalan/penggantian disimpan untuk riwayat.
 - **Penugasan Mengajar:** Pembagian guru pengampu per kelas, mapel, tahun ajaran, dan semester pada **Administrasi → Rombel & Bimbingan**. Mendukung JP per minggu, masa berlaku, pengelolaan melalui modal, impor Excel dengan pilihan periode, filter, izin CRUD, dan pencegahan penugasan aktif yang sama pada tanggal bertumpang tindih.
 - **Mapping Rombel:** Pilih kelas dan centang murid aktif pada **Administrasi → Rombel & Bimbingan → Mapping Rombel**. Mendukung pencarian nama/NIS/NISN, pemindahan kelas, pelepasan anggota, dan penyimpanan dengan izin Ubah pada sekolah pengguna.
 - **Import Excel Data Mata Pelajaran:** Tombol impor pada **Administrasi → Master → Data Mata Pelajaran** menyediakan template XLSX dan unggahan Excel/CSV. Data divalidasi, dicocokkan berdasarkan kode dalam sekolah aktif, dan disertai ringkasan hasil serta kesalahan.
@@ -96,6 +97,16 @@ INFORA menghadirkan ekosistem terpadu yang dirancang khusus untuk memenuhi stand
 > 💡 **Dokumentasi Lengkap dan Spesifikasi Arsitektur:**  
 > - Untuk penjelasan mendalam mengenai rasionalisasi desain sistem, standar upload Base64, reduksi batasan unik, dan rincian teknis fitur, silakan baca **[detail/README.md](detail/README.md)**.  
 > - Untuk panduan lengkap katalog komponen Blade UI dan contoh implementasinya, silakan baca **[docs/COMPONENTS.md](docs/COMPONENTS.md)**.
+
+---
+
+## 🎯 Jadwal Pelajaran dan Pengembangan Berikutnya
+
+Rilis pertama **JAD-01–JAD-04** sudah tersedia. Jam mulai/selesai dan jumlah JP diisi manual; ruang jadwal reguler otomatis dari ruangan kelas pada Penugasan Mengajar saat jadwal ditambah/diubah. Ruangan yang belum diisi dilengkapi melalui Data Kelas. Pembukaan berulang/bersamaan memakai sesi yang sama. Pertemuan pengganti dapat memakai ruang lain dan tetap direncanakan hingga dibuka pada tanggalnya; sesi manual dan presensi lama dipertahankan.
+
+Target berikutnya adalah **Perangkat/Bahan Ajar dan Jurnal KBM → kelengkapan presensi → asesmen, pendampingan, dan rapor → supervisi serta bukti mutu**. Semuanya memakai penugasan, peserta, dan pertemuan yang sama. Generator otomatis, drag-and-drop, impor/ekspor khusus jadwal, PDF, serta portal tambahan ditinjau setelah rilis pertama.
+
+Rincian mengikuti [TODO](TODO.md) dan [panduan akademik](docs/PANDUAN_PENGEMBANGAN_MODUL_AKADEMIK.md#174-target-rilis-jadwal-pelajaran-dan-urutan-lanjutan).
 
 ---
 

@@ -2,9 +2,9 @@
 
 | Identitas dokumen | Keterangan |
 | --- | --- |
-| Versi | 1.1 |
+| Versi | 1.3 |
 | Tanggal penyusunan | 27 November 2026 |
-| Tanggal pembaruan | 12 Desember 2026 |
+| Tanggal pembaruan | 13 Desember 2026 |
 | Kedudukan | Panduan internal dan acuan rancangan pengembangan INFORA berbasis sumber resmi |
 | Cakupan | SD, SMP, SMA, SMK, MI, MTs, dan MA; sekolah/madrasah negeri maupun swasta |
 | Pengguna dokumen | Pimpinan sekolah/madrasah, pengelola kurikulum, guru, operator, tim mutu, analis sistem, pengembang, dan penguji |
@@ -12,6 +12,8 @@
 | Hasil yang dituju | Layanan akademik yang terencana, terlaksana, dapat dievaluasi, serta memiliki bukti perbaikan yang dapat ditelusuri |
 
 Dokumen ini disusun sebagai panduan formal internal untuk merancang modul akademik. Dokumen ini bukan peraturan atau dokumen yang diterbitkan/disahkan oleh BAN-PDM. Nama menu, model data, status, alur persetujuan, dan target teknis merupakan rancangan sistem; ketentuan yang berasal dari sumber resmi diberi rujukan.
+
+**Jadwal Pelajaran tersedia:** **AKADEMIK → Pembelajaran**, dengan rute menu `pembelajaran.jadwal-ajar` dan halaman `pembelajaran.jadwal-ajar.index`. Rilis pertama JAD-01–JAD-04 menghubungkan penugasan, jadwal mingguan, sesi pertemuan, serta QR yang tersedia. Target berikutnya adalah Perangkat/Bahan Ajar dan Jurnal KBM. Rincian rilis mengikuti [Bagian 17.4](#174-target-rilis-jadwal-pelajaran-dan-urutan-lanjutan).
 
 ## Daftar Isi
 
@@ -149,59 +151,68 @@ Konteks berikut diperiksa dari struktur proyek, dokumentasi, daftar rute Artisan
 
 Dokumentasi [DESIGN](../detail/DESIGN.md), [rincian fitur](../detail/README.md), dan [panduan komponen](COMPONENTS.md) tetap menjadi sumber konteks produk. Untuk kebutuhan akreditasi pada dokumen ini, gunakan sumber BAN-PDM pada Bagian 20; penyebutan BAN-SM/IASP dalam dokumen lama tidak dipakai sebagai pemetaan instrumen baru.
 
+### 3.3. Fondasi Jadwal dan Pertemuan yang Sudah Tersedia
+
+Pemeriksaan dokumentasi, kode, dan skema pada 13 Desember 2026 menemukan sumber berikut:
+
+| Sumber yang tersedia | Pemakaian dalam pengembangan berikutnya | Kebutuhan perluasan |
+| --- | --- | --- |
+| [PenugasanMengajar](../app/Models/PenugasanMengajar.php), tabel `penugasan_mengajar` | Sumber guru, mapel, kelas, tahun ajaran, semester, JP per minggu, dan masa berlaku | Jadwal mingguan merujuk penugasan tersebut |
+| [SesiAbsensiMurid](../app/Models/SesiAbsensiMurid.php), tabel `sesi_absensi_murids` | Sumber pertemuan bertanggal untuk presensi pelajaran | Sesi manual tetap tersedia; sesi terjadwal merujuk penugasan/jadwal/periode/guru dan menyimpan peserta serta snapshot pertemuan |
+| [AbsensiPelajaranMurid](../app/Models/AbsensiPelajaranMurid.php), tabel `absensi_pelajaran_murids` | Catatan kehadiran QR pada sesi yang sama | Status selain hadir, koreksi, dan rekap merupakan pengembangan berikutnya pada sumber yang sama |
+| [KalenderAkademik](../app/Models/KalenderAkademik.php) | Sumber libur dan kegiatan sekolah melalui `libur_kbm` | Agenda pertemuan perlu menerapkan kalender ini |
+| [MappingRombelController](../app/Http/Controllers/Rombel/MappingRombelController.php) dan `murids.kelas_id` | Sumber keanggotaan kelas terkini | Peserta pertemuan perlu dipertahankan menurut tanggal; riwayat keanggotaan belum disimpan oleh Mapping Rombel |
+
+Modul AKADEMIK, menu Absensi KBM, serta Pembelajaran → Jadwal Pelajaran sudah tersedia. Halaman `pembelajaran.jadwal-ajar.index` memakai tabel `jadwal_pelajaran` dan memperluas sesi/presensi yang tersedia. Jurnal KBM tetap menjadi target lanjutan pada sumber pertemuan yang sama.
+
+Pembanding SIMACCA memperlihatkan hubungan jadwal → absensi pertemuan → jurnal melalui `app/Services/AbsensiService.php` dan `app/Models/JurnalKbmModel.php` pada proyek tersebut. Hubungan proses ini menjadi referensi; INFORA memakai Penugasan Mengajar dan sesi yang sudah dimilikinya, serta mekanisme izin pengguna yang tersedia.
+
 ## 4. Struktur dan Katalog Menu
 
 ### 4.1. Hierarki Navigasi
 
-Hierarki berikut adalah katalog fungsi. Submenu dapat diwujudkan sebagai halaman atau tab sesuai kebutuhan pengguna; tidak semuanya harus menambah tingkat sidebar.
+Hierarki berikut memetakan fungsi ke navigasi yang dipakai dan arah pengembangannya. Menu **Pembelajaran** dan sub-menu **Jadwal Pelajaran** sudah tersedia dalam modul **AKADEMIK**. Perangkat/Bahan Ajar dan Jurnal KBM dikembangkan sesudah rilis Jadwal Pelajaran; pencatatan target tidak berarti seluruh menu harus dibuat sekarang.
+
+Diagram berfokus pada hubungan navigasi untuk fase berikutnya. Dashboard, pengaturan kurikulum/kebijakan, kelompok pilihan, dan kebutuhan lain tetap tercakup pada katalog AK-01 sampai AK-12 serta spesifikasi Bagian 7; bentuk halaman/tabnya ditetapkan pada lingkup rilis masing-masing.
 
 ```text
-AKADEMIK
-├── Dashboard Akademik
-├── Pengaturan Akademik
-│   ├── Tahun Ajaran dan Semester
-│   ├── Profil Kurikulum dan Struktur Mapel
-│   └── Kebijakan Penilaian dan Rapor
-├── Kelas dan Penugasan Guru
-│   ├── Rombel dan Anggota Kelas
-│   ├── Wali Kelas
-│   ├── Kelompok Belajar / Mapel Pilihan
-│   └── Penugasan Mengajar
-├── Kalender dan Jadwal
-│   ├── Kalender Akademik
-│   ├── Jadwal Pelajaran
-│   └── Agenda Asesmen dan Kegiatan
-├── Kurikulum dan Perencanaan Pembelajaran
-│   ├── Kurikulum Satuan Pendidikan
-│   ├── Tujuan dan Alur Pembelajaran
-│   ├── Rencana Pembelajaran
-│   └── Perangkat dan Bahan Ajar
-├── Jurnal Pembelajaran
-│   ├── Pertemuan dan Jurnal KBM
-│   └── Refleksi dan Dokumentasi
-├── Presensi
-│   ├── Presensi Harian
-│   ├── Presensi Pelajaran
-│   └── Rekap dan Tindak Lanjut Kehadiran
-├── Asesmen dan Portofolio
+ADMINISTRASI — sumber yang sudah tersedia
+├── Rombel & Bimbingan
+│   ├── Data Kelas (termasuk wali kelas)
+│   ├── Penugasan Mengajar
+│   └── Mapping Rombel
+└── Konfigurasi Sekolah
+    ├── Tahun Ajaran dan Semester
+    └── Kalender Akademik
+
+AKADEMIK — modul yang sudah tersedia
+├── Pembelajaran — menu yang sudah tersedia
+│   ├── Jadwal Pelajaran — rilis pertama tersedia
+│   ├── Perangkat dan Bahan Ajar — lanjutan
+│   └── Jurnal KBM — lanjutan; memakai sesi pertemuan yang sama
+├── Absensi KBM — menu yang sudah tersedia
+│   ├── Deteksi Wajah — presensi harian tersedia
+│   ├── Scan QR Code — presensi harian/pelajaran tersedia
+│   └── Absensi Manual — belum diimplementasikan
+├── Asesmen dan Portofolio — lanjutan
 │   ├── Rencana Asesmen dan Rubrik
 │   ├── Input Hasil dan Umpan Balik
 │   ├── Portofolio Murid
 │   └── Rekap / Leger Nilai
-├── Pendampingan Belajar
+├── Pendampingan Belajar — lanjutan
 │   ├── Identifikasi Kebutuhan
 │   ├── Remedial dan Pengayaan
 │   └── Evaluasi Perkembangan
-├── Rapor dan Keputusan Akademik
+├── Rapor dan Keputusan Akademik — lanjutan
 │   ├── Penyusunan dan Pemeriksaan Rapor
 │   ├── Penerbitan dan Revisi Rapor
 │   ├── Komunikasi Hasil Belajar
 │   └── Kenaikan Kelas dan Kelulusan
-├── Kokurikuler, Ekstrakurikuler, dan Prestasi
+├── Kokurikuler, Ekstrakurikuler, dan Prestasi — lanjutan
 │   ├── Program dan Peserta Kegiatan
 │   ├── Pelaksanaan dan Perkembangan
 │   └── Prestasi dan Karya
-└── Supervisi dan Evaluasi Mutu Akademik
+└── Supervisi dan Evaluasi Mutu Akademik — lanjutan
     ├── Supervisi dan Refleksi Guru
     ├── Evaluasi Kurikulum / Program
     ├── Indikator Mutu dan Rapor Pendidikan
@@ -227,7 +238,7 @@ MUTU DAN AKREDITASI — melayani seluruh modul sekolah
 
 ### 4.2. Katalog Menu dan Rute Target
 
-Nama rute target berikut merupakan usulan registrasi, bukan pernyataan bahwa rute tersebut sudah tersedia. Titik integrasi lama tetap menggunakan nama rute pada Bagian 3.2.
+Sub-menu Jadwal Pelajaran tersedia pada **AKADEMIK → Pembelajaran → Jadwal Pelajaran**, dengan rute menu `pembelajaran.jadwal-ajar` dan halaman `pembelajaran.jadwal-ajar.index`. CRUD dan pembukaan/penggantian sesi menggunakan sub-menu tersebut. Nama rute lanjutan lainnya tetap merupakan usulan; titik integrasi memakai rute yang sudah terdaftar.
 
 Implementasi Penugasan Mengajar kini tersedia pada **ADMINISTRASI → Rombel & Bimbingan**, menggunakan sub-menu yang sudah dibuat di aplikasi. Rute menu `rombel.penugasan-mengajar` ditemukan sebagai `rombel.penugasan-mengajar.index`. Penempatan ini memakai kelompok rombel yang ada untuk fungsi AK-03 tanpa menggandakan master kelas; katalog navigasi di Bagian 4.1 tetap merupakan pengelompokan fungsi.
 
@@ -236,10 +247,10 @@ Implementasi Penugasan Mengajar kini tersedia pada **ADMINISTRASI → Rombel & B
 | AK-01 | Dashboard Akademik | Menyajikan agenda, perkembangan, dan pekerjaan yang perlu ditindaklanjuti | Usulan `akademik.dashboard.index` |
 | AK-02 | Pengaturan Akademik | Menetapkan periode, struktur, dan kebijakan | Gunakan rute tahun ajaran; usulan `akademik.pengaturan.index` untuk konfigurasi tambahan |
 | AK-03 | Kelas dan Penugasan Guru | Mengelola peserta layanan dan tanggung jawab guru | Gunakan rute rombel; Penugasan Mengajar tersedia pada `rombel.penugasan-mengajar.index` |
-| AK-04 | Kalender dan Jadwal | Mengatur waktu layanan dan mencegah bentrok | Gunakan rute kalender; usulan `akademik.jadwal-pelajaran.index` |
-| AK-05 | Kurikulum dan Perencanaan Pembelajaran | Menghubungkan kurikulum, tujuan, kegiatan, dan asesmen | Usulan `akademik.perencanaan-pembelajaran.index` |
-| AK-06 | Jurnal Pembelajaran | Mencatat pelaksanaan, kendala, dan refleksi | Usulan `akademik.jurnal-pembelajaran.index` |
-| AK-07 | Presensi | Memantau partisipasi dan tindak lanjut | Gunakan presensi harian; usulan `akademik.presensi-pelajaran.index` |
+| AK-04 | Kalender dan Jadwal | Mengatur waktu layanan dan mencegah bentrok | Kalender tetap di Konfigurasi Sekolah; Jadwal Pelajaran tersedia pada `pembelajaran.jadwal-ajar.index` dan memakai sesi QR yang sama |
+| AK-05 | Kurikulum dan Perencanaan Pembelajaran | Menghubungkan kurikulum, tujuan, kegiatan, dan asesmen | Perangkat/Bahan Ajar berada pada Pembelajaran; rute lanjutan `akademik.perencanaan-pembelajaran.index` masih usulan |
+| AK-06 | Jurnal Pembelajaran | Mencatat pelaksanaan, kendala, dan refleksi | Jurnal KBM berada pada Pembelajaran; usulan `akademik.jurnal-pembelajaran.index`, merujuk sesi pertemuan yang sama |
+| AK-07 | Presensi | Memantau partisipasi dan tindak lanjut | Gunakan `absensi-kbm.wajah.index`, `absensi-kbm.qrscan.index`, dan catatan presensi yang tersedia; manual/rekap memerlukan perluasan |
 | AK-08 | Asesmen dan Portofolio | Menilai dan mendokumentasikan perkembangan kompetensi | Usulan `akademik.asesmen.index` |
 | AK-09 | Pendampingan Belajar | Menindaklanjuti kebutuhan murid | Usulan `akademik.pendampingan-belajar.index` |
 | AK-10 | Rapor dan Keputusan Akademik | Melaporkan perkembangan dan mencatat keputusan | Usulan `akademik.rapor.index` |
@@ -379,6 +390,8 @@ Semua ID `AK-*` berikut merupakan kebutuhan fungsional internal. Data umum dan a
 
 **Submenu:** kalender akademik; jadwal pelajaran; agenda asesmen/kegiatan.
 
+**Penempatan:** Jadwal Pelajaran berada pada **AKADEMIK → Pembelajaran**. Kalender Akademik tetap pada **ADMINISTRASI → Konfigurasi Sekolah**. Jadwal memilih Penugasan Mengajar yang tersedia untuk mendapatkan guru, kelas, mapel, dan periode.
+
 | Data | Format | Kebutuhan dan validasi |
 | --- | --- | --- |
 | Agenda kalender | Jenis, judul, tanggal/jam, peserta, penanggung jawab | Gunakan kalender yang ada; agenda dapat berlangsung beberapa hari |
@@ -392,6 +405,37 @@ Semua ID `AK-*` berikut merupakan kebutuhan fungsional internal. Data umum dan a
 **Keluaran:** jadwal per kelas/guru/ruang dan daftar perubahan.
 
 **Kriteria penerimaan:** bentrok guru, kelompok/murid, atau ruang pada waktu dan masa berlaku yang sama ditolak dengan penjelasan. Slot yang hanya berbatasan pada jam akhir/mulai tidak dianggap bertumpang tindih.
+
+#### 7.4.1. Hubungan Jadwal dan Sesi Pertemuan
+
+1. Jadwal mingguan menyimpan pola hari/jam, ruang, dan masa berlaku berdasarkan penugasan. Satu penugasan dapat mempunyai beberapa slot mingguan.
+2. Pertemuan bertanggal memakai dan memperluas `sesi_absensi_murids`. Hubungan ke jadwal dan penugasan ditambahkan sesuai kebutuhan, dengan mempertahankan sesi manual serta presensi lama yang sudah tersedia.
+3. Membuka pertemuan dari jadwal atau scanner mengembalikan sesi yang sama. Permintaan berulang atau bersamaan tidak membuat sesi/catatan kehadiran ganda.
+4. Waktu pertemuan, pelaksana, periode, dan peserta yang digunakan dipertahankan untuk riwayat. Perubahan jadwal berikutnya tidak menulis ulang pertemuan lama.
+5. Libur dan kegiatan memakai Kalender Akademik serta `libur_kbm`. Sesi direncanakan tidak otomatis dianggap terlaksana; pembatalan/penggantian menyimpan asal dan alasan.
+6. Peserta dipertahankan menurut tanggal pertemuan. Pembacaan `murids.kelas_id` terkini saja belum cukup untuk rekap historis setelah perpindahan kelas.
+7. Jurnal KBM mendatang merujuk sesi yang sama. Asesmen merujuk penugasan dan dapat dikaitkan ke pertemuan ketika relevan.
+
+#### 7.4.2. Batas Rilis Pertama
+
+Rilis pertama mencakup penyusunan jadwal manual, tampilan per kelas/guru/ruang, validasi sekolah/periode/masa berlaku dan bentrok, izin aksi, pembukaan sesi dari jadwal, integrasi ke scanner QR, penerapan kalender, serta perlindungan riwayat dan pembatalan/penggantian dasar. Rincian pekerjaan mengikuti JAD-01 sampai JAD-04 pada Bagian 17.4.
+
+Skenario selesai: operator menyusun jadwal → guru berwenang membuka pertemuan pada tanggal yang sesuai → scanner QR memakai sesi tersebut → kehadiran tersimpan pada `absensi_pelajaran_murids`. Guru tidak mengisi ulang kelas, mapel, tanggal, dan jam untuk sesi reguler yang sudah berasal dari jadwal.
+
+Generator jadwal otomatis, drag-and-drop, impor/ekspor khusus jadwal, PDF, dan portal tambahan bukan bagian rilis pertama. Kebutuhannya ditinjau setelah alur utama dapat digunakan.
+
+#### 7.4.3. Keputusan JAD-01 untuk Rilis Pertama
+
+| Keputusan | Implementasi rilis pertama |
+| --- | --- |
+| Hari dan slot belajar | Senin–Minggu; jam mulai/selesai dipilih melalui pemilih jam 24 jam `HH:MM`, misalnya `07:00` atau `13:30`, pada jadwal dan pertemuan pengganti. Jumlah JP diisi manual. Durasi satu JP tidak dikunci; istirahat menjadi jeda antarslot |
+| Alokasi JP | Total slot aktif dibandingkan dengan `jp_per_minggu` pada masa berlaku yang beririsan. Kelebihan ditolak; kekurangan diperbolehkan |
+| Identitas ruang | Ruang jadwal reguler diambil otomatis dari `kelas.ruangan` pada penugasan saat jadwal ditambah/diubah, tanpa entri manual. Ruangan kosong dilengkapi melalui Data Kelas sebelum jadwal disimpan. Nama dinormalisasi menjadi huruf besar dan tanpa spasi awal/akhir; tidak membuat master ruang kedua. Pertemuan pengganti dapat memakai ruang lain; ruang pertemuan yang sudah dibuka tetap tersimpan dalam riwayat |
+| Riwayat peserta | Daftar ID murid disalin ke sesi saat dibuka hari ini. Pertemuan reguler lampau/mendatang tidak dapat dibuka. Pengganti mendatang tetap direncanakan dan mengambil peserta saat dibuka pada tanggalnya |
+| Skema dan sesi lama | `jadwal_pelajaran` merujuk `penugasan_mengajar`. Sesi dan presensi lama diperluas; sesi manual dengan identitas reguler yang sama digunakan kembali |
+
+Rilis ini tidak merekonstruksi peserta historis sesi manual yang belum memiliki snapshot. Pembatalan ditolak bila sesi sudah mempunyai presensi; perubahan menyimpan asal dan alasan. Jadwal yang sudah mempunyai pertemuan dipertahankan dengan status nonaktif, dan identitas/JP/masa berlaku penugasan yang dipakai jadwal dilindungi dari perubahan langsung.
+
 
 ### 7.5. AK-05 — Kurikulum dan Perencanaan Pembelajaran
 
@@ -418,6 +462,8 @@ Semua ID `AK-*` berikut merupakan kebutuhan fungsional internal. Data umum dan a
 **Tujuan:** mencatat praktik pembelajaran yang terlaksana beserta refleksinya.
 
 **Submenu:** pertemuan/jurnal KBM; refleksi/dokumentasi.
+
+**Penempatan dan sumber:** **AKADEMIK → Pembelajaran → Jurnal KBM**, dikembangkan setelah Jadwal Pelajaran. Jurnal merujuk sesi pertemuan yang dipakai presensi; tidak membuat daftar pertemuan kedua.
 
 | Data | Format | Kebutuhan dan validasi |
 | --- | --- | --- |
@@ -690,8 +736,9 @@ Daftar ini adalah rancangan domain, bukan instruksi membuat tabel baru untuk sel
 | Penugasan Mengajar/Wali | GTK, rombel/kelompok, mapel, periode | Masa berlaku, tanggung jawab, alokasi |
 | Jadwal dan Pengecualian | Penugasan, ruang, kalender | Slot, masa berlaku, pembatalan/perubahan |
 | KSP, Tujuan, Rencana, Bahan Ajar | Profil/versi, mapel, penugasan | Isi dan versi yang digunakan |
-| Pertemuan dan Jurnal | Penugasan, jadwal/rencana | Waktu aktual, pelaksana, kegiatan, refleksi |
-| Presensi Pelajaran | Pertemuan, murid | Status, sumber, koreksi |
+| Pertemuan | Perluasan `sesi_absensi_murids`, penugasan, jadwal/rencana | Tanggal/waktu aktual, pelaksana, peserta menurut tanggal, pembatalan/penggantian |
+| Jurnal KBM | Sesi pertemuan yang sama, rencana/bahan ajar | Pelaksanaan, kegiatan, refleksi; belum diimplementasikan |
+| Presensi Pelajaran | `absensi_pelajaran_murids`, sesi, murid | Kehadiran QR tersedia; status lain, sumber/koreksi, dan rekap perlu perluasan |
 | Asesmen dan Rubrik | Penugasan, tujuan, kebijakan | Jenis/teknik, peserta, kriteria, versi |
 | Hasil Asesmen | Asesmen, murid, percobaan | Skor/deskripsi, status, penilai, umpan balik |
 | Portofolio/Karya | Murid, tujuan/asesmen/program | Bukti kompetensi dan pengakuannya |
@@ -720,7 +767,9 @@ flowchart LR
     TUG --> JAD[Jadwal]
     REN --> TEM[Pertemuan aktual]
     JAD --> TEM
-    TEM --> PRE[Presensi dan jurnal]
+    KAL[Kalender Akademik dan libur KBM] --> TEM
+    ANG --> TEM
+    TEM --> PRE[Presensi pelajaran yang tersedia dan jurnal mendatang]
     TUG --> ASM[Asesmen dan rubrik]
     TEM -. rujukan bila relevan .-> ASM
     ASM --> HAS[Hasil dan umpan balik]
@@ -736,6 +785,8 @@ flowchart LR
 ```
 
 Hubungan pertemuan dan asesmen tidak wajib satu banding satu: asesmen dapat mencakup beberapa pertemuan atau kegiatan. Kebijakan penilaian mengatur sumber yang digunakan dalam rapor.
+
+Dalam implementasi INFORA, simpul pertemuan memakai perluasan `sesi_absensi_murids`, dan presensi pelajaran memakai `absensi_pelajaran_murids`. Nama tabel jadwal dan jurnal baru ditetapkan setelah pemeriksaan skema; diagram ini tidak memerintahkan pembuatan tabel pertemuan/presensi kedua.
 
 Satu bukti dapat dipetakan ke beberapa butir, dan satu butir dapat mempunyai beberapa bukti. Relasi pemetaan menyimpan bagian/halaman yang relevan tanpa menggandakan isi berkas.
 
@@ -1124,6 +1175,28 @@ Untuk setiap menu, pekerjaan pengembangan memuat:
 6. Pengujian serta bukti verifikasi yang relevan.
 7. Keterbatasan yang masih ada dan hubungan ke tahap berikutnya.
 
+### 17.4. Target Rilis Jadwal Pelajaran dan Urutan Lanjutan
+
+Status pada 13 Desember 2026: JAD-01–JAD-04 sudah diimplementasikan. Pengujian otomatis mencakup jadwal, kepemilikan sekolah/guru, QR, riwayat, kalender, dan permintaan bersamaan. Perangkat/Bahan Ajar dan Jurnal KBM menjadi prioritas berikutnya pada [TODO utama](../TODO.md) dan [TODO detail](../detail/TODO.md).
+
+| Paket | Lingkup | Kriteria selesai |
+| --- | --- | --- |
+| JAD-01 | Tetapkan keputusan Bagian 7.4.3 dan rancangan penggunaan kembali | Aturan JP/slot/ruang/peserta jelas; skema jadwal dan perluasan sesi diperiksa; sesi/presensi lama tetap dapat digunakan |
+| JAD-02 | Bangun Jadwal Pelajaran pada AKADEMIK → Pembelajaran | Jadwal manual dapat dikelola dan dilihat per kelas/guru/ruang; izin, konteks, masa berlaku, dan bentrok termasuk slot berbatasan lulus pemeriksaan |
+| JAD-03 | Hubungkan jadwal → sesi → scanner QR | Pembukaan pertemuan memakai sesi yang sama pada jadwal dan scanner; libur diterapkan; permintaan berulang/bersamaan tidak menggandakan sesi atau kehadiran |
+| JAD-04 | Pertahankan riwayat dan perubahan dasar | Peserta/waktu/pelaksana lama terjaga; pembatalan dan penggantian terhubung; pertemuan batal tidak dianggap terlaksana atau menghasilkan alpa |
+
+**Gerbang rilis pertama:** JAD-01 sampai JAD-04 selesai dan skenario operator → guru → QR pada Bagian 7.4.2 lulus pengujian. Keberadaan halaman jadwal saja belum memenuhi target rilis.
+
+| Urutan setelah rilis pertama | Target | Sumber yang dipakai kembali |
+| --- | --- | --- |
+| 1 | Perangkat/Bahan Ajar dan Jurnal KBM | Penugasan dan sesi pertemuan Jadwal Pelajaran; jurnal mengaitkan bahan/rencana yang digunakan |
+| 2 | Kelengkapan presensi manual, status, koreksi, dan rekap | Sesi dan `absensi_pelajaran_murids`; presensi harian tetap mempunyai cakupan sendiri |
+| 3 | Asesmen, pendampingan, dan rapor | Penugasan, peserta, hasil asesmen, serta hubungan pertemuan bila relevan |
+| 4 | Supervisi, evaluasi mutu, dan bukti akreditasi | Sumber operasional dan riwayat yang sudah dihasilkan tahap sebelumnya |
+
+Pengembangan berikutnya dimulai dari kebutuhan yang belum tercakup pada sumber tersebut. Jadwal, Jurnal, dan Presensi harus menunjukkan pertemuan yang sama kepada pengguna berwenang, sedangkan rekap dan bukti mengambil data dari kegiatan asal.
+
 ## 18. Kriteria Penerimaan dan Pengujian
 
 Tabel ini menjadi acuan skenario penerimaan. Pengujian otomatis mengikuti pola dan paket proyek; uji pengguna menilai pekerjaan nyata pada data ilustratif, bukan hanya keberadaan tombol.
@@ -1160,6 +1233,11 @@ Tabel ini menjadi acuan skenario penerimaan. Pengujian otomatis mengikuti pola d
 | UAT-28 | VK-06 | Lulusan bekerja sekaligus kuliah dan sebagian belum diketahui | Rekap gabungan tidak menghitung orang dua kali; cakupan/status tidak diketahui terlihat |
 | UAT-29 | Arsip, NF-10 | Master dinonaktifkan atau cadangan dipulihkan | Arsip hasil/rapor/bukti dan hubungan berkasnya tetap dapat ditelusuri |
 | UAT-30 | NF-04, NF-05 | Guru menggunakan ponsel atau navigasi keyboard | Pekerjaan utama dapat diselesaikan dan kesalahan dapat diperbaiki |
+| UAT-31 | JAD-03 | Guru membuka pertemuan dari jadwal lalu scanner memilih sesi tersebut | Kelas/mapel/tanggal/jam berasal dari jadwal; kehadiran tersimpan pada sesi yang sama |
+| UAT-32 | JAD-03 | Pertemuan yang sama dibuka berulang atau bersamaan | Satu sesi digunakan; catatan kehadiran tidak digandakan |
+| UAT-33 | JAD-03, JAD-04 | Kalender menandai libur KBM pada tanggal pertemuan | Agenda memperhitungkan libur; tidak otomatis membuat pelaksanaan atau alpa |
+| UAT-34 | JAD-04 | Jadwal, guru, atau kelas murid berubah setelah pertemuan tercatat | Peserta, pelaksana, dan waktu pertemuan lama tetap dapat ditelusuri |
+| UAT-35 | JAD-01, JAD-03 | Sesi manual dan presensi lama dibuka setelah integrasi jadwal | Data lama tetap tersedia tanpa membuat sumber presensi kedua |
 
 Skenario yang mempunyai risiko berbeda tetap diuji terpisah. Jangan menambah pengujian yang hanya memeriksa susunan tabel/kelas tanpa membuktikan perilaku yang dibutuhkan.
 
@@ -1220,3 +1298,5 @@ Sumber berikut ditelusuri melalui [halaman dokumen resmi BAN-PDM](https://ban-pd
 | --- | --- | --- |
 | 1.0 | 27 November 2026 | Panduan awal: 12 menu akademik, alur/data, lintas jenjang, vokasi, kebutuhan teknis, pemetaan akreditasi, dan kriteria penerimaan |
 | 1.1 | 12 Desember 2026 | Penugasan Mengajar tersedia pada kelompok Rombel & Bimbingan yang sudah ada; katalog rute AK-03 diselaraskan dengan implementasi |
+| 1.3 | 13 Desember 2026 | Rilis pertama Jadwal Pelajaran pada pembelajaran.jadwal-ajar.index, keputusan JP/slot/ruang/peserta, integrasi QR, riwayat, pembatalan/penggantian, dan pengujian otomatis |
+| 1.2 | 13 Desember 2026 | Arah Jadwal Pelajaran pada AKADEMIK → Pembelajaran; penggunaan kembali sesi/presensi, batas rilis pertama JAD-01–JAD-04, keputusan terbuka, urutan lanjutan, dan kriteria penerimaan integrasi |

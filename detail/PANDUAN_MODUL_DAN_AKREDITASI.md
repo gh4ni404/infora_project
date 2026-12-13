@@ -2,6 +2,8 @@
 
 Dokumen ini menjadi **rujukan tunggal (Master Guide)** bagi pengembang **INFORA** dalam merancang, memprioritaskan, dan mengeksekusi penambahan modul Sistem Informasi Manajemen (SIM) Sekolah yang terintegrasi langsung dengan kesiapan akreditasi (**BAN-PDM / IASP**) untuk jenjang **SD, SMP, SMA, SMK, dan Madrasah (MI, MTs, MA)**.
 
+Untuk rincian fungsi akademik, gunakan [Panduan Pengembangan Modul Akademik](../docs/PANDUAN_PENGEMBANGAN_MODUL_AKADEMIK.md). Arah pengembangan pada 13 Desember 2026 menetapkan **Jadwal Pelajaran pada AKADEMIK → Pembelajaran** sebagai rilis berikutnya, dengan penggunaan kembali Penugasan Mengajar, sesi pertemuan, kalender, dan presensi yang tersedia.
+
 ---
 
 ## 1. Alur Kerja Developer (*Guide ➔ DESIGN & TODO ➔ Implementasi ➔ CHANGELOG*)
@@ -61,20 +63,26 @@ Agar sekolah tidak menumpuk dokumen manual menjelang visitasi, modul operasional
 
 ---
 
-### Lapisan B — Inti Akademik & KBM *(Prioritas Wajib Tahap 1)*
+### Lapisan B — Inti Akademik & KBM *(Jadwal Pelajaran sebagai Rilis Pertama)*
+
+Modul AKADEMIK, menu Absensi KBM, serta Pembelajaran → Jadwal Pelajaran sudah tersedia. Rute menu `pembelajaran.jadwal-ajar` mengarah ke halaman `pembelajaran.jadwal-ajar.index`. Jadwal memakai Penugasan Mengajar, sesi, dan QR yang tersedia; Perangkat/Bahan Ajar dan Jurnal KBM menjadi lanjutan.
 
 | Modul / Menu | Sub-Menu & Rute Target (`.index`) | Entitas / Tabel Utama (Non-Unique) | Kontribusi Akreditasi |
 | :--- | :--- | :--- | :--- |
 | **Rombel & Bimbingan** | `Penugasan Mengajar` (`rombel.penugasan-mengajar.index`), tersedia pada modul ADMINISTRASI | `penugasan_mengajar` (`school_id`, `tahun_ajaran_id`, `semester_id`, `kelas_id`, `mapel_id`, `gtk_id`, `jp_per_minggu`, `tanggal_mulai`, `tanggal_selesai`, `is_active`) | Pembagian beban mengajar & SK tugas guru |
-| **Kurikulum & Jadwal** | `Jadwal Pelajaran` (`akademik.jadwal-pelajaran.index`) | `lesson_schedules` (`teaching_assignment_id`, `hari`, `jam_ke`, `jam_mulai`, `jam_selesai`, `ruangan`) | Keteraturan jadwal KBM mingguan |
-| **Bahan Ajar Guru** | `Perangkat & Bahan Ajar` (`akademik.bahan-ajar.index`) | `teaching_materials` (`school_id`, `gtk_id`, `mapel_id`, `tingkatan_id`, `tahun_ajaran_id`, `kategori` [`atp`, `modul_ajar`, `materi`, `lkpd`], `judul`, `file_path`, `external_url`, `status_validasi`) | Kelengkapan perencanaan pembelajaran guru |
-| **Jurnal KBM & Presensi** | `Jurnal KBM Guru` (`akademik.jurnal-kbm.index`) | `teaching_journals` (`lesson_schedule_id`, `teaching_assignment_id`, `tanggal`, `materi_pokok`, `aktivitas`, `kendala`, `foto_path`) | Bukti pelaksanaan pembelajaran harian |
-| **Jurnal KBM & Presensi** | `Presensi Mapel` (`akademik.presensi-mapel.index`) | `subject_attendances` (`teaching_journal_id`, `murid_id`, `status` [`H`, `S`, `I`, `A`], `catatan`) | Kehadiran peserta didik per mata pelajaran |
-| **Penilaian Akademik** | `Input Penilaian` (`akademik.penilaian.index`) | `assessments` & `assessment_scores` (`teaching_assignment_id`, `jenis` [`formatif`, `sumatif`, `pts`, `pas`], `judul`, `bobot`, `murid_id`, `skor`, `deskripsi`) | Asesmen formatif, sumatif & capaian belajar |
+| **Pembelajaran — AKADEMIK** | `Jadwal Pelajaran` (`pembelajaran.jadwal-ajar.index`, tersedia pada sub-menu yang dibuat pengguna) | Jadwal mingguan merujuk `penugasan_mengajar`; hari, jam ke/mulai/selesai, ruang, dan masa berlaku. Tabel `jadwal_pelajaran`; rujukan sesi memakai `sesi_absensi_murids` | Keteraturan jadwal KBM mingguan |
+| **Pembelajaran — AKADEMIK** | `Perangkat/Bahan Ajar` (lanjutan AK-05, usulan `akademik.perencanaan-pembelajaran.index`) | Rencana/bahan merujuk penugasan; versi yang digunakan dikaitkan ke sesi pertemuan | Kelengkapan perencanaan pembelajaran guru |
+| **Pembelajaran — AKADEMIK** | `Jurnal KBM` (`akademik.jurnal-pembelajaran.index`, lanjutan) | Jurnal merujuk perluasan `sesi_absensi_murids` yang dipakai presensi; pelaksanaan, kegiatan, kendala, refleksi, dan dokumentasi | Bukti pelaksanaan pembelajaran harian |
+| **Absensi KBM — AKADEMIK** | Gunakan `absensi-kbm.qrscan.index`; manual/status/koreksi/rekap merupakan perluasan | `sesi_absensi_murids` dan `absensi_pelajaran_murids` sudah tersedia; hubungan ke jadwal dan status lain perlu dikembangkan | Kehadiran peserta didik per pertemuan |
+| **Penilaian Akademik** | `Asesmen dan Hasil` (`akademik.asesmen.index`, usulan lanjutan) | Asesmen/hasil merujuk penugasan dan peserta; pertemuan menjadi rujukan bila relevan. Nama tabel baru mengikuti pemeriksaan skema | Asesmen formatif, sumatif & capaian belajar |
 | **Penilaian Akademik** | `Rekap & Leger Nilai` (`akademik.leger-nilai.index`) | Agregasi `assessment_scores` per `kelas_id` & `semester_id` + ekspor Excel via `SpreadsheetService` | Dokumen rekap hasil belajar & kesiapan e-Rapor |
 
 > [!TIP]
 > **Ketergantungan Teknis Wajib:** **Penugasan Mengajar (`penugasan_mengajar`)** sudah tersedia dan menjadi dasar pengembangan Bahan Ajar, Jadwal, Jurnal KBM, dan Penilaian, karena modul-modul tersebut merujuk ke guru, mapel, kelas, tahun ajaran, dan semester yang sama. Jadwal mingguan tetap merupakan pekerjaan berikutnya.
+
+**Rilis pertama tersedia:** JAD-01 menetapkan aturan JP/slot/ruang, peserta menurut tanggal, dan skema; JAD-02 membangun jadwal mingguan; JAD-03 menghubungkan jadwal ke sesi/QR/kalender yang tersedia; JAD-04 menjaga riwayat serta pembatalan/penggantian dasar. Alur operator → guru → QR memakai sesi yang sama dan pengujian terkait sudah lulus. Rincian mengikuti [paket pekerjaan akademik](../docs/PANDUAN_PENGEMBANGAN_MODUL_AKADEMIK.md#174-target-rilis-jadwal-pelajaran-dan-urutan-lanjutan).
+
+**Urutan lanjutan:** Perangkat/Bahan Ajar dan Jurnal KBM → kelengkapan presensi manual/status/koreksi/rekap → asesmen/pendampingan/rapor → supervisi dan bukti mutu. Kalender tetap pada Konfigurasi Sekolah; Penugasan dan Mapping Rombel tetap pada Rombel & Bimbingan. Generator otomatis, drag-and-drop, impor/ekspor khusus jadwal, PDF, dan portal tambahan belum termasuk rilis pertama.
 
 ---
 

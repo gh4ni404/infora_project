@@ -13,6 +13,7 @@ use App\Models\Murid;
 use App\Models\Semester;
 use App\Models\SesiAbsensiMurid;
 use App\Models\TahunAjaran;
+use App\Services\SesiPelajaranService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,8 @@ use Illuminate\View\View;
 
 class QrScanController extends Controller
 {
+    public function __construct(private SesiPelajaranService $sesiPelajaran) {}
+
     public function index(Request $request): View
     {
         [$selectedSchool, $schoolId] = $this->resolveSchoolContext($request);
@@ -34,14 +37,16 @@ class QrScanController extends Controller
             $tanggal = today()->toDateString();
         }
         $sessions = SesiAbsensiMurid::query()->with(['kelas:id,nama', 'mapel:id,nama'])
-            ->where('school_id', $schoolId)->where('tanggal', '>=', $tanggal)
+            ->where('school_id', $schoolId)->where('status', '!=', 'dibatalkan')->where('tanggal', '>=', $tanggal)
             ->where('tanggal', '<', Carbon::parse($tanggal)->addDay()->toDateString())->orderBy('jam_mulai')->get();
         $selectedSession = $sessions->firstWhere('id', (int) $request->query('sesi_id'));
 
         if ($cakupan === 'pelajaran') {
             $query = AbsensiPelajaranMurid::query()->with('murid:id,nama_lengkap,nis,kelas_id')
                 ->where('sesi_absensi_murid_id', $selectedSession?->id)->orderByDesc('jam_hadir');
-            $totalMurid = $selectedSession ? Murid::query()->where('school_id', $schoolId)->where('kelas_id', $selectedSession->kelas_id)->aktif()->count() : 0;
+            $totalMurid = $selectedSession ? ($selectedSession->peserta_murid_ids !== null
+                ? count($selectedSession->peserta_murid_ids)
+                : Murid::query()->where('school_id', $schoolId)->where('kelas_id', $selectedSession->kelas_id)->aktif()->count()) : 0;
         } else {
             $query = AbsensiMurid::query()->with(['murid:id,nama_lengkap,nis', 'kelas:id,nama'])
                 ->where('school_id', $schoolId)->padaTanggal($tanggal)->orderByDesc('updated_at');
@@ -59,7 +64,7 @@ class QrScanController extends Controller
     public function storeSession(StoreSesiAbsensiRequest $request): RedirectResponse
     {
         [$school, $schoolId] = $this->resolveSchoolContext($request);
-        $session = SesiAbsensiMurid::create($request->validated() + ['school_id' => $schoolId, 'created_by' => $request->user()->id]);
+        $session = $this->sesiPelajaran->openManual($request->validated(), $schoolId, $request->user());
 
         return redirect()->route('absensi-kbm.qrscan.index', ['cakupan' => 'pelajaran', 'sesi_id' => $session->id, 'tanggal' => $session->tanggal->toDateString()])
             ->with('success', 'Sesi pelajaran berhasil dibuat. Pilih Mulai Kamera atau gunakan scanner USB.');
@@ -137,11 +142,16 @@ class QrScanController extends Controller
     protected function recordLesson(Request $request, Murid $murid, int $sessionId): JsonResponse
     {
         $session = SesiAbsensiMurid::query()->with(['kelas:id,nama', 'mapel:id,nama'])
-            ->where('school_id', $murid->school_id)->findOrFail($sessionId);
-        if ($murid->kelas_id !== $session->kelas_id) {
+            ->where('school_id', $murid->school_id)->lockForUpdate()->findOrFail($sessionId);
+        if ($session->status !== 'dibuka') {
+            throw ValidationException::withMessages(['sesi_id' => 'Pertemuan belum dibuka atau sudah dibatalkan.']);
+        }
+        $isParticipant = $session->peserta_murid_ids !== null ? in_array($murid->id, $session->peserta_murid_ids, true) : $murid->kelas_id === $session->kelas_id;
+        if (! $isParticipant) {
             throw ValidationException::withMessages(['qr_code' => 'Murid bukan anggota kelas pada sesi pelajaran ini.']);
         }
         $date = $session->tanggal->toDateString();
+        $this->sesiPelajaran->assertCalendar($session->school_id, $date);
         if (! now()->betweenIncluded(Carbon::parse($date.' '.$session->jam_mulai), Carbon::parse($date.' '.$session->jam_selesai))) {
             throw ValidationException::withMessages(['sesi_id' => 'Sesi pelajaran belum dimulai atau sudah selesai.']);
         }
@@ -157,7 +167,7 @@ class QrScanController extends Controller
 
         return response()->json([
             'already_recorded' => $alreadyRecorded,
-            'attendance' => $this->studentPayload($murid) + [
+            'attendance' => [...$this->studentPayload($murid), 'kelas_nama' => $session->kelas->nama,
                 'id' => $attendance->id, 'tanggal' => $date, 'status' => 'hadir', 'metode' => 'qr_code',
                 'jam_hadir' => $attendance->jam_hadir->format('H:i:s'), 'mapel_nama' => $session->mapel->nama,
             ],

@@ -38,6 +38,22 @@
 
 ---
 
+## 🎯 Prioritas Pengembangan Berikutnya — 13 Desember 2026
+
+Jadwal Pelajaran pada **AKADEMIK → Pembelajaran → Jadwal Pelajaran** sudah tersedia, memakai rute menu `pembelajaran.jadwal-ajar` dan halaman `pembelajaran.jadwal-ajar.index`. Rilis pertama JAD-01–JAD-04 menghubungkan jadwal, pertemuan, dan QR. Target berikutnya adalah Perangkat/Bahan Ajar dan Jurnal KBM. Penugasan/Mapping Rombel tetap pada Administrasi → Rombel & Bimbingan; Tahun Ajaran/Semester dan Kalender tetap pada Konfigurasi Sekolah.
+
+| Urutan | Target | Hasil yang harus dapat digunakan |
+| --- | --- | --- |
+| 1 (selesai) | Jadwal Pelajaran: JAD-01 sampai JAD-04 pada Bagian 3.4 | Operator menyusun jadwal → guru membuka pertemuan → QR mencatat kehadiran pada sesi yang sama |
+| 2 | Perangkat/Bahan Ajar dan Jurnal KBM pada Bagian 3.5 | Guru memakai penugasan dan sesi yang sama untuk rencana, pelaksanaan, dan refleksi |
+| 3 | Kelengkapan presensi pada Bagian 3.7 | Manual, QR, status, koreksi, dan rekap memakai catatan presensi pelajaran yang sama |
+| 4 | Asesmen, pendampingan, dan rapor pada Bagian 3.8 | Hasil belajar terhubung ke penugasan dan peserta serta dapat dilaporkan |
+| 5 | Supervisi/evaluasi mutu dan bukti pada Fase 5 | Bukti menunjuk kegiatan dan riwayat operasional yang sudah tersedia |
+
+Rincian kebutuhan, keputusan rilis pertama, dan kriteria penerimaan mengikuti [panduan akademik Bagian 17.4](docs/PANDUAN_PENGEMBANGAN_MODUL_AKADEMIK.md#174-target-rilis-jadwal-pelajaran-dan-urutan-lanjutan). JAD-01–JAD-04 sudah diimplementasikan dan diuji; target lanjutan pada urutan 2–5 masih belum selesai.
+
+---
+
 ## 🚀 Fase 1: Inisialisasi Environment dan Docker Architecture
 - [x] **1.1. Inisialisasi Project Laravel (Versi Terbaru / Latest Version)**
   - [x] Generate project Laravel versi terbaru dengan struktur direktori modern.
@@ -198,19 +214,33 @@
   - [x] CRUD Data Murid / Peserta Didik (`Murid`) terhubung ke unit sekolah (`school_id`), akun login pengguna (`user_id`), penempatan rombongan belajar (`kelas_id`), dan domisili Kemendagri 4-tier, rute resource `/master/data-murid` (`master.data-murid.*`), otomasi pembuatan & sinkronisasi akun `MuridAccountManager`, validasi khusus Kemenag (NISM 18-digit pada NIS untuk MI/MTs/MA) dan Kemendikbud (NISN 10-digit), UI validasi interaktif tanpa browser bubble default (`infora-validation.js`), sinkronisasi avatar/foto profil dua arah, Form Requests validasi tenancy, kartu metrik KPI, 1-klik toggle status, reset password, unduh template & impor massal Excel serta ekspor terfilter via `SpreadsheetService`, antarmuka modal modular (`index.blade.php`, `create.blade.php`, `edit.blade.php`, `show.blade.php`, `import.blade.php`), dan automated test suite `MuridTest.php` serta `MuridImportExportTest.php` (22 feature tests, 100% lulus).
   - [x] Import Excel Data Kelas: tombol dan modal unggah dengan tahun ajaran tujuan, template XLSX, validasi referensi aktif dalam sekolah, pembaruan berdasarkan kode per tahun ajaran dengan izin ubah, serta ringkasan hasil dan kesalahan (`KelasImportTest.php`).
   - [x] Mapping Rombel (`rombel.mapping-rombel.index`): pilihan kelas dan murid aktif, pencarian, pilih semua hasil tampil, pemindahan/pelepasan anggota, izin Ubah, isolasi sekolah, serta tes fitur dan JavaScript.
-- [ ] **3.4. Kalender dan Jadwal Pelajaran**
+- [x] **3.4. Kalender dan Jadwal Pelajaran Terintegrasi — Rilis Pertama Tersedia**
   - [x] Manajemen Tahun Ajaran dan Semester (`TahunAjaran` dan `Semester`, relasi berjenjang, tanggal pelaksanaan, aktivasi 1-klik, modal interaktif di `/konfigurasi-sekolah/tahun-ajaran`).
   - [x] Kalender Akademik Terpadu dan Agenda Multi-Day (tampilan ganda Kalender Bulanan Grid dan Tabel Agenda via `<x-tab-pills>`, rentang kegiatan multi-hari, tag kategori warna, feed JSON `/events`, modal interaktif di `/konfigurasi-sekolah/kalender-akademik`).
   - [x] Automated Pest test suite `TahunAjaranTest.php` dan `KalenderAkademikTest.php`.
   - [x] Penugasan Mengajar pada **ADMINISTRASI → Rombel & Bimbingan** (`rombel.penugasan-mengajar.index`): guru, mapel, kelas, tahun ajaran, semester, JP per minggu, masa berlaku, modal tambah/ubah/hapus, filter, izin CRUD, validasi sekolah/periode, pencegahan duplikasi aktif, dan pemeriksaan versi. Diuji melalui `PenugasanMengajarTest.php`.
   - [x] Import Excel Penugasan Mengajar: template enam kolom, pilihan tahun ajaran/semester, JP awal dari mapel, validasi referensi dan tanggal, pembaruan dengan izin ubah, pemeriksaan duplikasi/versi, dan pemulihan modal terpusat (`PenugasanMengajarImportTest.php`).
-  - [ ] Penyusunan Jadwal Mingguan per Kelas berdasarkan penugasan mengajar.
-- [ ] **3.5. Jurnal KBM Digital Guru**
-  - [ ] Form input jurnal mengajar harian guru per jam tatap muka.
-  - [ ] Pencatatan topik/materi, kendala murid di kelas, dan upload foto dokumentasi KBM via `ImageUploader` / `<x-image-upload>`.
+  - [x] Navigasi Jadwal Pelajaran: menu Pembelajaran dan sub-menu Jadwal Pelajaran tersedia pada AKADEMIK, dengan rute menu `pembelajaran.jadwal-ajar`. Halaman `pembelajaran.jadwal-ajar.index` sudah tersedia.
+  - [x] **JAD-01 — Rancangan:** hari Senin–Minggu, waktu aktual dan jumlah JP diisi manual; istirahat menjadi jeda antarslot. Kelebihan alokasi mingguan ditolak, kekurangan diperbolehkan. Ruang reguler otomatis dari `kelas.ruangan` pada penugasan saat jadwal ditambah/diubah; ruangan kosong dilengkapi di Data Kelas, sedangkan pengganti boleh memakai ruang lain. Peserta disalin saat membuka sesi hari ini, tabel `jadwal_pelajaran` merujuk penugasan, dan sesi manual yang sesuai digunakan kembali.
+  - [x] **JAD-02 — Jadwal mingguan:** halaman `pembelajaran.jadwal-ajar.index` memakai sub-menu yang tersedia pada AKADEMIK → Pembelajaran; pengelolaan manual berdasarkan Penugasan Mengajar, tampilan per kelas/guru/ruang, izin aksi, validasi periode/masa berlaku, dan bentrok guru/kelas/peserta/ruang. Slot berbatasan diperbolehkan.
+  - [x] **JAD-03 — Integrasi sesi dan QR:** jadwal dan scanner memakai `sesi_absensi_murids` serta `absensi_pelajaran_murids` yang sama, mengikuti Kalender Akademik/`libur_kbm`. Pembukaan reguler dibatasi hari ini; permintaan berulang/bersamaan tidak menggandakan sesi atau kehadiran.
+  - [x] **JAD-04 — Riwayat dan perubahan dasar:** pertahankan peserta/waktu/pelaksana menurut tanggal, hubungkan pembatalan/penggantian ke pertemuan asal, serta jaga sesi/presensi lama. Pertemuan batal tidak dihitung terlaksana atau menghasilkan alpa.
+  - [x] **Gerbang rilis pertama:** JAD-01–JAD-04 dan pengujian otomatis terkait selesai; skenario UAT-31–UAT-35 dicakup tes jadwal, QR, riwayat, dan permintaan bersamaan. Alur operator → guru → QR berjalan tanpa mengisi ulang identitas sesi reguler.
+  - Generator otomatis, drag-and-drop, impor/ekspor khusus jadwal, PDF, dan portal tambahan ditinjau setelah rilis pertama; belum menjadi pekerjaan rilis ini.
+- [ ] **3.5. Perangkat/Bahan Ajar dan Jurnal KBM Digital Guru — Setelah Jadwal**
+  - [ ] Perangkat/Bahan Ajar pada AKADEMIK → Pembelajaran merujuk Penugasan Mengajar, dengan versi rencana/bahan yang digunakan pada pertemuan.
+  - [ ] Jurnal KBM pada AKADEMIK → Pembelajaran (`akademik.jurnal-pembelajaran.index`, rute target) merujuk sesi pertemuan yang dipakai presensi; guru membuka agenda tanpa membuat pertemuan kedua.
+  - [ ] Pencatatan topik/materi, kegiatan, kendala, refleksi, dan tindak lanjut; dokumentasi foto menggunakan `ImageUploader` / `<x-image-upload>` bila relevan.
 - [ ] **3.6. Kesiswaan dan Bimbingan Konseling (BK)**
   - [ ] Buku catatan pelanggaran tata tertib dan kalkulasi poin disiplin.
   - [ ] Portofolio prestasi, sertifikat, dan kejuaraan murid.
+- [ ] **3.7. Kelengkapan Presensi Pelajaran — Perluasan Sumber yang Tersedia**
+  - [ ] Lengkapi presensi manual, status hadir/sakit/izin/alpa, sumber, dan alasan koreksi pada sesi serta catatan presensi pelajaran yang sama; data belum diisi tidak otomatis alpa.
+  - [ ] Rekap mengikuti peserta menurut tanggal, kalender, dan pertemuan terlaksana, dengan penanda kelengkapan data. Presensi harian masuk/pulang tetap terpisah cakupannya dari presensi pelajaran.
+- [ ] **3.8. Asesmen, Pendampingan, dan Rapor — Setelah Alur KBM**
+  - [ ] Asesmen/hasil/umpan balik merujuk penugasan dan peserta; hubungan ke pertemuan dipakai bila relevan, termasuk tugas di luar tatap muka.
+  - [ ] Remedial/pengayaan mempertahankan hasil awal, tindak lanjut, dan hasil evaluasi ulang.
+  - [ ] Rapor memakai sumber hasil yang sama, dengan pemeriksaan, penerbitan, revisi, komunikasi hasil, dan keputusan akademik yang dapat ditelusuri.
 
 ---
 

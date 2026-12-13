@@ -520,6 +520,7 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 - **Pendaftaran:** Pada `konfigurasi-sekolah.regis-qr.index`, pilih murid aktif yang sudah ada, lalu unduh kartu QR PNG. Pembuatan ulang menonaktifkan QR lama; pencabutan kode menjaga data murid dan riwayat absensi.
 - **Pemindaian:** `absensi-kbm.qrscan.index` menerima kamera dan scanner USB. Kamera memerlukan izin browser serta HTTPS atau localhost. Pilih mode harian masuk/pulang, atau buat sesi pelajaran dari kelas, mata pelajaran, tanggal, dan rentang jam yang ditentukan.
 - **Kehadiran Pelajaran:** QR hanya diterima untuk anggota kelas pada rentang waktu sesi. Satu murid hanya dicatat sekali per sesi; sesi berikutnya menerima QR yang sama. Kehadiran harian memakai tabel yang sama dengan absensi wajah.
+- **Hubungan ke Jadwal:** Halaman `pembelajaran.jadwal-ajar.index` dan scanner memakai sumber sesi/presensi yang sama. Guru membuka pertemuan hari ini tanpa mengisi ulang kelas/mapel/tanggal/jam; peserta, guru pelaksana, dan waktu disimpan untuk riwayat.
 - **Suara:** Nama murid disebutkan setelah server berhasil menyimpan kehadiran. Pengumuman diantrekan untuk setiap murid; scan berulang tidak mengulang suara. Tombol Tes Suara tersedia untuk memeriksa dukungan perangkat.
 - **Pengujian:** [QrRegistrationTest](../tests/Feature/QrRegistrationTest.php), [QrAttendanceTest](../tests/Feature/QrAttendanceTest.php), dan [VoiceGreeter](../tests/Unit/VoiceGreeter.test.js).
 
@@ -558,10 +559,32 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 
 ---
 
+## 🎯 Jadwal Pelajaran dan Pengembangan Berikutnya — 13 Desember 2026
+
+**Jadwal Pelajaran tersedia:** **AKADEMIK → Pembelajaran → Jadwal Pelajaran**, dengan rute menu `pembelajaran.jadwal-ajar` dan halaman `pembelajaran.jadwal-ajar.index`. Jadwal manual memakai penugasan dan periode yang tersedia, dapat difilter per kelas/guru/ruang, serta memeriksa bentrok dan kelebihan alokasi JP. Penugasan/Mapping Rombel tetap pada Administrasi → Rombel & Bimbingan; Kalender tetap pada Konfigurasi Sekolah.
+
+| Paket rilis pertama | Hasil yang tersedia |
+| --- | --- |
+| JAD-01 | Waktu/JP manual, ruang reguler otomatis dari kelas pada penugasan saat jadwal ditambah/diubah, peserta pada saat pembukaan hari ini, tabel jadwal, dan penggunaan kembali sesi lama sudah ditetapkan |
+| JAD-02 | Jadwal mingguan manual berdasarkan penugasan dapat dikelola/dilihat per kelas/guru/ruang, dengan izin, masa berlaku, dan validasi bentrok |
+| JAD-03 | Jadwal dan scanner QR memakai sesi yang sama; kalender/`libur_kbm` diterapkan; pembukaan berulang/bersamaan tidak menggandakan sesi atau kehadiran |
+| JAD-04 | Peserta/waktu/pelaksana lama serta sesi/presensi yang tersedia terjaga; pembatalan dan penggantian terhubung ke asalnya |
+
+**Kriteria rilis:** operator menyusun jadwal → guru berwenang membuka pertemuan → QR menyimpan kehadiran pada sesi yang sama. Sesi memakai perluasan `sesi_absensi_murids`, presensi memakai `absensi_pelajaran_murids`, dan Jurnal KBM mendatang merujuk pertemuan tersebut.
+
+**Ruang:** formulir jadwal reguler menampilkan ruang kelas otomatis tanpa entri manual; ruangan yang kosong dilengkapi melalui Data Kelas sebelum jadwal disimpan. Pertemuan pengganti dapat memakai ruang lain. Ruang pertemuan yang sudah dibuka tetap tersimpan dalam riwayat.
+
+**Urutan lanjutan:** Perangkat/Bahan Ajar dan Jurnal KBM pada Pembelajaran → manual/status/koreksi/rekap melalui sumber presensi yang tersedia → asesmen/pendampingan/rapor → supervisi dan bukti mutu dari kegiatan asal. Riwayat peserta perlu dilengkapi karena Mapping Rombel saat ini menyimpan kelas terkini melalui `murids.kelas_id`.
+
+Generator otomatis, drag-and-drop, impor/ekspor khusus jadwal, PDF, dan portal tambahan ditinjau setelah rilis pertama. Rincian serta keputusan yang masih terbuka ada pada [panduan akademik Bagian 7.4](../docs/PANDUAN_PENGEMBANGAN_MODUL_AKADEMIK.md#74-ak-04--kalender-dan-jadwal) dan [paket pekerjaan Bagian 17.4](../docs/PANDUAN_PENGEMBANGAN_MODUL_AKADEMIK.md#174-target-rilis-jadwal-pelajaran-dan-urutan-lanjutan); status implementasi mengikuti [TODO](TODO.md).
+
+---
+
 ## 🔗 Navigasi Dokumen Terkait
 - 🏠 **[README Utama](../README.md):** Gambaran umum, prasyarat, dan panduan menjalankan proyek.
 - 🎨 **[DESIGN.md](DESIGN.md):** Spesifikasi arsitektur teknis, sistem peran (RBAC), skema database, dan UI/UX.
 - 📋 **[TODO.md](TODO.md):** Roadmap tahapan pengembangan (Fase 1 sampai Fase 6).
 - 📘 **[PANDUAN_MODUL_DAN_AKREDITASI.md](PANDUAN_MODUL_DAN_AKREDITASI.md):** Panduan resmi penambahan modul SIM Sekolah dan target akreditasi lintas jenjang (SD, SMP, SMA, SMK/MA).
+- 📘 **[Panduan Pengembangan Modul Akademik](../docs/PANDUAN_PENGEMBANGAN_MODUL_AKADEMIK.md):** Penempatan menu, hubungan jadwal/sesi/presensi, target rilis, dan kriteria penerimaan.
 - 🖼️ **[BRANDING.md](docs/BRANDING.md):** Filosofi penamaan brand, aset logo lockup, dan app icon.
 - 🛠️ **[TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md):** Solusi kendala teknis dan instalasi container.

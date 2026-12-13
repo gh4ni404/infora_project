@@ -354,6 +354,31 @@ test('import modals identify only the form that failed validation and preserve t
     'successful validation' => ['modalImportFirst', null, []],
 ]);
 
+test('modal reopening requires a nonempty originating identifier', function (string $variant, ?string $modalId, ?string $origin, bool $shouldReopen) {
+    $errors = new ViewErrorBag;
+    $errors->put('default', new MessageBag(['field' => 'Data tidak valid.']));
+    view()->share('errors', $errors);
+    $this->withSession(['_old_input' => $origin === null ? [] : ['_modal_id' => $origin]]);
+    request()->setLaravelSession(session()->driver());
+
+    $idAttribute = $modalId === null ? '' : 'id="'.$modalId.'"';
+    $view = $this->blade('<x-modal name="'.$variant.'" '.$idAttribute.' action="/save" />');
+    if ($shouldReopen) {
+        $view->assertSee('data-modal-reopen', false);
+    } else {
+        $view->assertDontSee('data-modal-reopen', false);
+    }
+})->with(function (): array {
+    $cases = [];
+    foreach (['default', 'import', 'delete', 'confirm'] as $variant) {
+        $cases[$variant.' missing identifier'] = [$variant, null, null, false];
+        $cases[$variant.' empty identifier'] = [$variant, '', '', false];
+        $cases[$variant.' matching identifier'] = [$variant, 'modalKnown', 'modalKnown', true];
+    }
+
+    return $cases;
+});
+
 test('modal renders delete form with csrf method override and html body and footer slots', function () {
     $view = $this->blade(
         '<x-modal id="modalDelete" title="Konfirmasi Hapus" method="DELETE">
@@ -576,6 +601,36 @@ test('form-input renders hidden input cleanly without form-group wrapper', funct
     $view->assertSee('name="school_id"', false);
     $view->assertSee('value="5"', false);
     $view->assertDontSee('form-group', false);
+});
+
+test('form-input places a suffix action beside the input', function () {
+    $view = $this->blade('<x-form-input name="jam" value="13:30"><x-slot:suffix><button type="button" id="pickerButton">Pilih</button></x-slot:suffix></x-form-input>');
+
+    $view->assertSee('toolbar-nav', false)->assertSee('value="13:30"', false)->assertSee('id="pickerButton"', false);
+});
+
+test('time picker renders a clock action and complete 24 hour and minute choices', function () {
+    $view = $this->blade('<x-time-picker name="jam_mulai" id="create_jam_mulai" label="Jam Mulai" value="13:30" required />');
+
+    $view->assertSee('value="13:30"', false)->assertSee('data-time-value', false)->assertSee('readonly', false)
+        ->assertSee('required', false)->assertSee('aria-controls="create_jam_mulai_picker"', false)
+        ->assertSee('role="dialog"', false)->assertSee('data-time-done', false)->assertSee('picker-panel', false);
+    preg_match_all('/data-time-hour="([^\"]+)"/', (string) $view, $hours);
+    preg_match_all('/data-time-minute="([^\"]+)"/', (string) $view, $minutes);
+    expect($hours[1])->toHaveCount(24)->toContain('00', '13', '23')->not->toContain('24');
+    expect($minutes[1])->toHaveCount(60)->toContain('00', '30', '59')->not->toContain('60');
+});
+
+test('time picker restores the submitted value and validation message', function () {
+    $this->withSession(['_old_input' => ['jam_mulai' => '23:59']]);
+    request()->setLaravelSession(session()->driver());
+    $errors = new ViewErrorBag;
+    $errors->put('default', new MessageBag(['jam_mulai' => ['Jam mulai tidak valid.']]));
+    view()->share('errors', $errors);
+
+    $view = $this->blade('<x-time-picker name="jam_mulai" label="Jam Mulai" value="13:30" />');
+
+    $view->assertSee('value="23:59"', false)->assertSee('Jam mulai tidak valid.')->assertSee('border-danger', false);
 });
 
 test('form-select renders options, placeholder, label, and required indicator', function () {

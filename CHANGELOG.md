@@ -8,6 +8,41 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 ## [Unreleased]
 
+### Changed (Pemilih Jam 24 Jam)
+
+- Formulir tambah/ubah jadwal dan pertemuan pengganti memakai komponen `time-picker`: ikon jam, pratinjau waktu, serta daftar jam 00–23 dan menit 00–59 yang dapat digulir. Nilai langsung diperbarui ketika pilihan lengkap; panel menyediakan penanda pilihan, navigasi keyboard, dan penutupan tanpa menutup modal formulir.
+- Komponen memakai `form-input` dengan slot `suffix` serta gaya `picker-*` yang dapat digunakan kembali. Nilai lama dan pesan validasi dipertahankan; nilai kosong menunggu pilihan pengguna, tanpa waktu tebakan. Tampilan tidak memerlukan AM/PM.
+- Validasi: 164 tes komponen dan Jadwal Pelajaran (694 asersi), 23 tes JavaScript pemilih waktu/jadwal, Laravel Pint, dan build Vite lulus.
+
+### Changed (Ruang Jadwal Pelajaran)
+
+- Ruang jadwal reguler diambil otomatis dari ruangan kelas pada Penugasan Mengajar saat jadwal ditambah/diubah. Formulir menampilkannya tanpa entri manual; penyimpanan mengabaikan ruang kiriman pengguna dan meminta ruangan kosong dilengkapi melalui Data Kelas.
+- Pertemuan pengganti tetap dapat memakai ruang lain. Perubahan ruang jadwal tidak menulis ulang ruang atau snapshot pertemuan yang sudah dibuka; pemeriksaan bentrok tetap memakai ruang yang disimpan.
+
+### Fixed (Penanda Pemulihan Modal)
+
+- Penanda `data-modal-reopen` dihitung sekali di komponen bersama dan memerlukan `_modal_id` yang tidak null/kosong. Modal dengan ID yang tidak diisi tidak lagi ditandai saat metadata asal juga tidak tersedia.
+- Varian standar, import, delete, dan confirm menggunakan kondisi yang sama. Helper tetap memilih modal asal serta mempertahankan pemulihan tambah/ubah ketika metadata tidak tersedia.
+- Validasi: 150 tes komponen dan fitur jadwal (611 asersi), 6 tes JavaScript helper modal, serta Laravel Pint lulus.
+
+### Added (Jadwal Pelajaran Terintegrasi)
+
+- Tabel Jadwal Pelajaran dan Agenda Pertemuan ditampilkan berdampingan dengan tata letak `grid-split-1-1`, mengikuti halaman Tahun Ajaran dan Semester.
+- Tabel jadwal diringkas menjadi Hari & Waktu, Kelas & Mata Pelajaran, Guru, dan Aksi. Ruang, JP, periode, serta masa berlaku tersedia melalui modal Lihat Detail; pengguna dengan izin lihat tetap dapat membukanya.
+- Halaman `pembelajaran.jadwal-ajar.index` memakai sub-menu yang sudah tersedia pada AKADEMIK → Pembelajaran. CRUD modal, filter kelas/guru/ruang/semester/hari, masa berlaku, versi perubahan, bentrok, dan kelebihan alokasi JP memakai Penugasan Mengajar.
+- Guru berwenang membuka pertemuan hari ini; jadwal dan scanner memakai sesi yang sama. Kalender Akademik/`libur_kbm` diterapkan, peserta/waktu/guru/periode disimpan, dan sesi manual yang sesuai digunakan kembali.
+- Pembatalan/penggantian mempertahankan sesi asal dan alasan. Pertemuan yang memiliki presensi dilindungi dari pembatalan; jadwal dengan pertemuan dipertahankan melalui status nonaktif.
+- Permintaan jadwal/scanner/QR bersamaan diuji dengan database SQLite dan cache file terisolasi. Tes fitur mencakup hak aksi, kepemilikan sekolah/guru, masa berlaku, bentrok, riwayat, dan pemulihan modal.
+- Komponen modal memakai penanda formulir asal yang tetap pada varian standar, import, delete, dan confirm. Ikon `book-open` yang sudah tersedia dapat dicari dengan kata kunci “pembelajaran” pada pemilih ikon menu.
+- Validasi: 83 tes fitur Jadwal Pelajaran (285 asersi), 9 tes interaksi JavaScript, Laravel Pint, dan build Vite lulus. Migration jadwal diterapkan dan sub-menu diaktifkan; jumlah data sekolah, GTK, murid, penugasan, sesi, dan presensi tetap sama.
+
+### Changed (Arah Pengembangan Jadwal Pelajaran dan KBM)
+
+- Dokumentasi menetapkan Jadwal Pelajaran pada **AKADEMIK → Pembelajaran**, memakai sub-menu yang sudah tersedia dengan rute menu `pembelajaran.jadwal-ajar` dan target halaman `pembelajaran.jadwal-ajar.index`. Perangkat/Bahan Ajar dan Jurnal KBM menjadi lanjutan. Penugasan/Mapping Rombel tetap pada Rombel & Bimbingan; Kalender tetap pada Konfigurasi Sekolah.
+- Panduan akademik versi 1.3, DESIGN, panduan modul, kedua TODO, dan README diselaraskan dengan paket JAD-01–JAD-04: keputusan/skema, jadwal mingguan, integrasi sesi/QR/kalender, serta riwayat/perubahan dasar.
+- Target rilis pertama adalah alur operator → guru → QR pada sesi yang sama. Sesi dan presensi yang tersedia menjadi sumber bersama; keputusan JP/slot/ruang/peserta mengikuti implementasi rilis pertama. Skenario UAT-31–UAT-35 dicakup pengujian otomatis rilis pertama.
+- Kedua TODO mencatat JAD-01–JAD-04 selesai. Perangkat/Bahan Ajar, Jurnal KBM, kelengkapan presensi, asesmen/rapor, serta supervisi tetap merupakan pengembangan lanjutan.
+
 ### Added (Mapping Rombel)
 - Menu `rombel.mapping-rombel` menyediakan pilihan kelas dan daftar murid aktif, pencarian nama/NIS/NISN, pilih semua hasil yang tampil, serta jumlah murid terpilih.
 - Penyimpanan dengan izin Ubah memperbarui `murids.kelas_id` dalam transaksi: murid terpilih masuk atau berpindah kelas, anggota yang dilepas menjadi tanpa kelas, dan data murid nonaktif tetap dipertahankan. Kelas dan murid harus berasal dari sekolah pengguna.
@@ -531,10 +566,13 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
   - Harmonisasi palet warna aksen pendidikan: Sky Blue (`#0284C7`) dan Royal Blue (`#2563EB`) dengan latar navigasi aktif *soft blue* (`#EFF6FF`).
   - Penyesuaian elevasi kartu putih bersih dengan batas presisi halus (`#E2E8F0`) dan bayangan lembut melayang.
 
-### Planned (Tahap Berikutnya)
-- Skema tabel profil relasional 1-to-1 (`student_profiles`, `teacher_profiles`, `staff_profiles`).
-- Dedicated Layout lanjutan: Mobile App-like (`layouts/mobile.blade.php`) dan Desktop Power-Dashboard (`layouts/desktop.blade.php`).
-- Registry menu terpusat (`config/menu.php`) dengan alokasi hak akses *User-Centric* dan de-duplikasi otomatis.
+### Planned (Prioritas dan Backlog)
+
+- **Prioritas berikutnya:** Jadwal Pelajaran JAD-01–JAD-04 pada AKADEMIK → Pembelajaran; rincian mengikuti [TODO](TODO.md) dan [panduan akademik](docs/PANDUAN_PENGEMBANGAN_MODUL_AKADEMIK.md#174-target-rilis-jadwal-pelajaran-dan-urutan-lanjutan).
+- **Lanjutan akademik:** Perangkat/Bahan Ajar dan Jurnal KBM → kelengkapan presensi → asesmen/pendampingan/rapor → supervisi dan bukti mutu.
+- **Backlog:** Tinjau kebutuhan profil relasional tambahan terhadap `users`, `gtks`, dan `murids` yang tersedia sebelum membuat tabel profil baru.
+- **Backlog:** Dedicated Layout lanjutan: Mobile App-like (`layouts/mobile.blade.php`) dan Desktop Power-Dashboard (`layouts/desktop.blade.php`).
+- Pengembangan menu/izin memakai registry berbasis `modules`, `menus`, `sub_menus`, dan izin pengguna yang tersedia.
 
 ---
 

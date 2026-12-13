@@ -21,6 +21,13 @@
 ])
 
 @php
+    $errors = $errors ?? view()->shared('errors', new \Illuminate\Support\ViewErrorBag);
+    $originatingModalId = old('_modal_id');
+    $shouldReopen = $errors->any()
+        && $originatingModalId !== null
+        && $originatingModalId !== ''
+        && $originatingModalId === $id;
+
     $variant = strtolower($name ?? 'default');
 
     $sizeClass = match ($size) {
@@ -65,11 +72,13 @@
         {{-- ============================================================
              TAMPILAN GABUNGAN MODAL DELETE & CONFIRM (DRY)
              ============================================================ --}}
-        <div class="modal-backdrop hidden" id="{{ $id }}" role="dialog" aria-modal="true" aria-labelledby="{{ $id }}Title">
+        <div class="modal-backdrop hidden" id="{{ $id }}" role="dialog" aria-modal="true" aria-labelledby="{{ $id }}Title"
+            @if ($shouldReopen) data-modal-reopen @endif>
             <div class="modal-dialog {{ $confirmSizeClass }} relative overflow-hidden text-center">
                 @if ($withForm)
                     <form method="POST" action="{{ $action }}" @if ($formId) id="{{ $formId }}" @endif class="m-0 flex flex-col" novalidate>
                         @csrf
+                        <input type="hidden" name="_modal_id" value="{{ $id }}">
                         @if (in_array($defaultMethod, ['PUT', 'PATCH', 'DELETE'], true))
                             @method($defaultMethod)
                         @endif
@@ -115,7 +124,7 @@
              TAMPILAN MODAL IMPORT SPREADSHEET (EXCEL/CSV)
              ============================================================ --}}
         <div class="modal-backdrop hidden" id="{{ $id }}" role="dialog" aria-modal="true" aria-labelledby="{{ $id }}Title"
-            @if ($errors->any() && old('_modal_id') === $id) data-modal-reopen @endif>
+            @if ($shouldReopen) data-modal-reopen @endif>
             <div class="modal-dialog {{ $sizeClass }}">
                 @if ($title || $subtitle)
                     <div class="modal-header">
@@ -200,7 +209,7 @@
              TAMPILAN MODAL STANDAR (Formulir, Tambah, Ubah, Detail, dll)
              ============================================================ --}}
         <div class="modal-backdrop hidden" id="{{ $id }}" role="dialog" aria-modal="true"
-            aria-labelledby="{{ $id }}Title">
+            aria-labelledby="{{ $id }}Title" @if ($shouldReopen) data-modal-reopen @endif>
             <div class="modal-dialog {{ $sizeClass }}">
                 @if ($title || $subtitle)
                     <div class="modal-header">
@@ -216,6 +225,7 @@
                 @if ($action !== null || $method)
                     <form method="POST" action="{{ $action }}" @if ($formId) id="{{ $formId }}" @endif @if ($enctype) enctype="{{ $enctype }}" @endif novalidate>
                         @csrf
+                        <input type="hidden" name="_modal_id" value="{{ $id }}">
                         @if (in_array($method, ['PUT', 'PATCH', 'DELETE'], true))
                             @method($method)
                         @endif

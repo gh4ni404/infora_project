@@ -8,10 +8,12 @@ use App\Http\Requests\Rombel\ImportPenugasanMengajarRequest;
 use App\Http\Requests\Rombel\StorePenugasanMengajarRequest;
 use App\Http\Requests\Rombel\UpdatePenugasanMengajarRequest;
 use App\Models\Gtk;
+use App\Models\JadwalPelajaran;
 use App\Models\Kelas;
 use App\Models\Mapel;
 use App\Models\PenugasanMengajar;
 use App\Models\Semester;
+use App\Models\SesiAbsensiMurid;
 use App\Models\TahunAjaran;
 use App\Services\SpreadsheetService;
 use App\Support\TextFormatter;
@@ -294,6 +296,10 @@ class PenugasanMengajarController extends Controller
             if ($penugasan->lock_version !== (int) $request->validated('lock_version')) {
                 throw ValidationException::withMessages(['lock_version' => 'Penugasan sudah diperbarui. Muat ulang halaman sebelum menghapus.']);
             }
+            if (JadwalPelajaran::query()->where('penugasan_mengajar_id', $penugasan->id)->exists()
+                || SesiAbsensiMurid::query()->where('penugasan_mengajar_id', $penugasan->id)->exists()) {
+                throw ValidationException::withMessages(['jadwal' => 'Penugasan sudah dipakai jadwal atau pertemuan. Nonaktifkan penugasan untuk mempertahankan riwayat.']);
+            }
             $penugasan->delete();
         });
 
@@ -313,6 +319,13 @@ class PenugasanMengajarController extends Controller
                     $penugasan->refresh();
                     if ($penugasan->lock_version !== $expectedVersion) {
                         throw ValidationException::withMessages(['lock_version' => 'Penugasan sudah diperbarui oleh pengguna lain. Muat ulang halaman sebelum menyimpan.']);
+                    }
+                    if (JadwalPelajaran::query()->where('penugasan_mengajar_id', $penugasan->id)->exists()) {
+                        foreach (['school_id', 'tahun_ajaran_id', 'semester_id', 'kelas_id', 'gtk_id', 'mapel_id', 'jp_per_minggu', 'tanggal_mulai', 'tanggal_selesai'] as $field) {
+                            if ((string) $penugasan->getRawOriginal($field) !== (string) $data[$field]) {
+                                throw ValidationException::withMessages([$field => 'Penugasan sudah dipakai jadwal. Ubah jadwal terlebih dahulu atau gunakan penugasan baru; status dan keterangan tetap dapat diubah.']);
+                            }
+                        }
                     }
                 }
 

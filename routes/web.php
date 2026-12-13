@@ -14,6 +14,7 @@ use App\Http\Controllers\Master\MapelController;
 use App\Http\Controllers\Master\MuridController;
 use App\Http\Controllers\Master\SchoolController;
 use App\Http\Controllers\Master\TingkatanController;
+use App\Http\Controllers\Pembelajaran\JadwalPelajaranController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Rombel\KelasController;
 use App\Http\Controllers\Rombel\MappingRombelController;
@@ -134,6 +135,13 @@ Route::middleware(['auth', 'super_admin'])->group(function () {
         Route::post('penugasan-mengajar/import', [PenugasanMengajarController::class, 'import'])->name('penugasan-mengajar.import');
         Route::resource('penugasan-mengajar', PenugasanMengajarController::class)
             ->parameters(['penugasan-mengajar' => 'penugasan'])->except(['show', 'create']);
+    });
+
+    Route::prefix('pembelajaran')->name('pembelajaran.')->group(function () {
+        Route::post('jadwal-ajar/{jadwal}/sesi', [JadwalPelajaranController::class, 'openSession'])->name('jadwal-ajar.sesi.store');
+        Route::post('jadwal-ajar/sesi/{sesi}/buka', [JadwalPelajaranController::class, 'openMeeting'])->name('jadwal-ajar.sesi.buka');
+        Route::patch('jadwal-ajar/sesi/{sesi}', [JadwalPelajaranController::class, 'changeSession'])->name('jadwal-ajar.sesi.update');
+        Route::resource('jadwal-ajar', JadwalPelajaranController::class)->parameters(['jadwal-ajar' => 'jadwal'])->except(['show', 'create']);
     });
 
     // Konfigurasi Sekolah

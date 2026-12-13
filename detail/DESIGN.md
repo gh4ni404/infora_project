@@ -168,10 +168,11 @@ Untuk mengakomodasi realitas sivitas sekolah di mana guru dan murid sering memil
 - **Integrasi Modal CRUD Modular:** Antarmuka `index.blade.php`, `create.blade.php`, dan `edit.blade.php` berbasis `<x-modal>` dan controller client-side `InforaModals` tanpa reload halaman.
 
 ### 5.1. Modul 1: Manajemen Akademik dan Kesiswaan (SMA dan SMK)
-- Manajemen Tahun Ajaran, Semester, Rombel/Kelas, dan Mata Pelajaran.
+- Tahun Ajaran, Semester, Rombel/Kelas, Mata Pelajaran, Mapping Rombel, dan Penugasan Mengajar sudah tersedia sebagai sumber bersama.
 - Pembagian Konsentrasi Keahlian (SMK) dan Peminatan/Fase (SMA).
-- Jurnal Mengajar Digital Guru dan Catatan BK (Bimbingan Konseling).
-- Poin Pelanggaran Disiplin dan Portofolio Prestasi Murid.
+- **Jadwal Pelajaran tersedia:** **AKADEMIK → Pembelajaran**, memakai rute menu `pembelajaran.jadwal-ajar` dan halaman `pembelajaran.jadwal-ajar.index`. Jadwal mingguan merujuk `penugasan_mengajar` dan memakai sesi/presensi yang sama dengan scanner QR.
+- **Lanjutan:** Perangkat/Bahan Ajar dan Jurnal KBM pada Pembelajaran, kelengkapan presensi, asesmen/pendampingan/rapor, kemudian supervisi serta bukti mutu yang terhubung ke kegiatan asal.
+- Catatan BK, poin pelanggaran disiplin, dan portofolio prestasi murid tetap merupakan rencana kesiswaan.
 
 ### 5.2. Modul 2: Vokasi dan Link-and-Match Industri (Khusus SMK)
 - Database Rekanan Industri (DUDI).
@@ -202,8 +203,11 @@ erDiagram
     USERS ||--o{ STUDENT_PROFILES : has
     USERS ||--o{ TEACHER_PROFILES : has
     CLASSES ||--o{ STUDENT_PROFILES : enrolls
-    CLASSES ||--o{ SCHEDULES : has
-    SCHEDULES ||--o{ JOURNALS : records
+    CLASSES ||--o{ PENUGASAN_MENGAJAR : assigns
+    PENUGASAN_MENGAJAR ||--o{ JADWAL_PELAJARAN : plans
+    JADWAL_PELAJARAN ||--o{ SESI_ABSENSI_MURIDS : schedules
+    SESI_ABSENSI_MURIDS ||--o{ ABSENSI_PELAJARAN_MURIDS : records
+    SESI_ABSENSI_MURIDS ||--o| JURNAL_KBM : documents
     USERS ||--o{ PKL_RECORDS : registers
     ACCREDITATION_ITEMS ||--o{ ACCREDITATION_EVIDENCES : stores
 ```
@@ -225,12 +229,12 @@ erDiagram
 11. `tingkatan`: Data penjenjangan tingkatan kelas (`id`, `school_id`, `kode`, `nama`, `tingkat_angka`, `fase`, `is_active`, `keterangan`). Terhubung ke `schools`.
 12. `students` dan `teachers`: Profil lengkap, NISN/NIP, biodata, foto profil.
 13. `classes` dan `majors`: Struktur rombel dan jurusan/peminatan (TKJ, RPL, IPA, IPS, dll.).
-14. `schedules` dan `journals`: Jadwal mata pelajaran dan catatan jurnal KBM harian guru.
+14. **Jadwal mingguan dan Jurnal KBM:** `jadwal_pelajaran` tersedia dan merujuk `penugasan_mengajar`; Jurnal KBM mendatang merujuk sesi yang dipakai presensi. Istilah lama `schedules`, `lesson_schedules`, dan `journals` tetap merupakan placeholder rancangan.
 15. `internships` (PKL): Data penempatan industri, guru pembimbing, nilai instruktur industri.
 16. `accreditation_evidences`: Dokumen bukti fisik terhubung ke butir standar akreditasi.
 17. `murid_face_profiles` & `absensi_murids`: Sampel descriptor wajah peserta didik serta catatan kehadiran kiosk berbasis skor kemiripan (`match_score`).
 18. `system_settings`: Penyimpanan pasangan `setting_key` / `setting_value` ringan untuk konfigurasi lokal aplikasi. `setting_key` memakai index biasa tanpa constraint unique. Penyimpanan lewat `SystemSetting::setValue()` memakai lock per kunci untuk menyerialkan penulisan aplikasi; SQL langsung dan restore tetap dapat memuat duplikasi.
-19. `sesi_absensi_murids`: Sesi pemindaian per kelas, mata pelajaran, tanggal, dan jam mulai/selesai. Menggunakan data kelas dan mata pelajaran yang sudah ada.
+19. `sesi_absensi_murids`: Sesi bersama untuk jadwal dan presensi, dengan rujukan penugasan/jadwal/periode/guru, snapshot peserta/nama, serta asal dan alasan penggantian. Sesi manual dan catatan presensi lama tetap tersedia; Jurnal KBM mendatang memakai sumber yang sama.
 20. `absensi_pelajaran_murids`: Kehadiran murid per sesi. Penulisan QR diserialkan dengan lock per murid untuk mencegah catatan ganda tanpa menambah constraint unique.
 21. `penugasan_mengajar`: Pembagian tugas guru (`school_id`, `tahun_ajaran_id`, `semester_id`, `kelas_id`, `gtk_id`, `mapel_id`, `jp_per_minggu`, `tanggal_mulai`, `tanggal_selesai`, `is_active`, `keterangan`, `lock_version`). Referensi kelas dan semester wajib berada pada tahun ajaran yang sama; masa berlaku berada dalam rentang semester. Penugasan aktif guru/mapel/kelas yang sama tidak boleh bertumpang tindih. Penulisan diserialkan melalui lock per sekolah dan perubahan versi diperiksa saat ubah/hapus. Foreign key ke master dan periode membatasi penghapusan untuk menjaga riwayat; penghapusan seluruh sekolah menghapus penugasan dalam transaksi yang sama.
 
@@ -238,6 +242,19 @@ erDiagram
 - Navigasi menggunakan sub-menu yang sudah dibuat di **ADMINISTRASI → Rombel & Bimbingan**, dengan konfigurasi rute `rombel.penugasan-mengajar`. Halaman utama terdaftar sebagai `rombel.penugasan-mengajar.index`, yang ditemukan otomatis oleh resolver navigasi.
 - `Rombel/PenugasanMengajarController`, Form Requests pada domain `Rombel`, dan view `rombel/penugasan-mengajar` mengikuti pola CRUD modal Data Kelas. Guru, mapel, kelas, tahun ajaran, dan semester memakai master yang sama.
 - Penugasan menjadi dasar integrasi jadwal, jurnal, dan penilaian berikutnya. Halaman ini mengelola pembagian tugas dan masa berlaku; penyusunan slot jadwal mingguan masih merupakan pekerjaan lanjutan.
+
+### Jadwal Pelajaran dan Pertemuan KBM — Rencana Rilis Pertama
+
+- **Navigasi:** **AKADEMIK → Pembelajaran → Jadwal Pelajaran** tersedia dengan rute menu `pembelajaran.jadwal-ajar` dan halaman `pembelajaran.jadwal-ajar.index`. Implementasi memakai sub-menu yang dibuat pengguna. Perangkat/Bahan Ajar dan Jurnal KBM menjadi lanjutan pada Pembelajaran.
+- **Hubungan data:** `penugasan_mengajar` → `jadwal_pelajaran` → `sesi_absensi_murids` → `absensi_pelajaran_murids`. Sesi menyimpan rujukan jadwal/penugasan/periode/guru, daftar ID peserta, snapshot nama, serta asal dan alasan penggantian. Jurnal KBM mendatang merujuk sesi yang sama.
+- **Jadwal mingguan:** Satu penugasan dapat mempunyai beberapa slot hari/jam dengan masa berlaku. Guru, mapel, kelas, periode, dan alokasi JP memakai penugasan yang tersedia. Ruang reguler diambil otomatis dari `kelas.ruangan` saat jadwal ditambah/diubah, ditampilkan tanpa entri manual, dan ruangan kosong harus dilengkapi melalui Data Kelas. Bentrok diperiksa pada waktu dan masa berlaku yang sama; ruang pertemuan yang sudah dibuka tetap tersimpan dalam riwayat.
+- **Pertemuan bertanggal:** Jadwal dan scanner memakai sesi yang sama. Pembukaan ulang/bersamaan harus menjaga ketunggalan sesi. Kalender dan `libur_kbm` menentukan agenda yang relevan; sesi direncanakan tidak otomatis berarti terlaksana.
+- **Riwayat:** Pertahankan peserta, waktu, periode, dan pelaksana pertemuan lama. Mapping Rombel saat ini mengubah `murids.kelas_id` terkini; penyimpanan peserta menurut tanggal perlu dilengkapi sebelum rekap historis. Pembatalan/penggantian menyimpan pertemuan asal dan alasan.
+- **Sumber presensi:** QR, manual mendatang, dan jurnal menggunakan sesi yang sama. Presensi harian masuk/pulang tetap memiliki cakupan sendiri. Status, koreksi, dan rekap pelajaran dikembangkan melalui sumber presensi yang tersedia.
+- **Gerbang rilis:** JAD-01 (keputusan/skema), JAD-02 (jadwal), JAD-03 (sesi/QR/kalender), dan JAD-04 (riwayat/perubahan dasar) selesai. Pengguna berwenang dapat menjalankan alur operator menyusun jadwal → guru membuka pertemuan → QR menyimpan kehadiran pada sesi tersebut.
+- **Keputusan rilis pertama:** Senin–Minggu, jam aktual dan JP manual, istirahat sebagai jeda, kelebihan JP ditolak, ruang reguler otomatis dari kelas dengan nama yang dinormalisasi. Peserta disalin ketika sesi dibuka hari ini; pengganti dapat memakai ruang lain dan tetap direncanakan hingga dibuka pada tanggalnya. Sesi manual lama dipertahankan; peserta historis yang belum tersimpan tidak direkonstruksi. Generator otomatis, drag-and-drop, impor/ekspor khusus jadwal, PDF, dan portal tambahan ditinjau sesudah rilis pertama.
+
+Spesifikasi kebutuhan dan kriteria penerimaan ada pada [panduan akademik Bagian 7.4](../docs/PANDUAN_PENGEMBANGAN_MODUL_AKADEMIK.md#74-ak-04--kalender-dan-jadwal); paket pekerjaan pada [Bagian 17.4](../docs/PANDUAN_PENGEMBANGAN_MODUL_AKADEMIK.md#174-target-rilis-jadwal-pelajaran-dan-urutan-lanjutan) menjadi acuan kedua TODO.
 
 ### Absensi QR
 - `murids.qr_token` dan `qr_registered_at` menyimpan pendaftaran QR; token disembunyikan dari serialisasi umum. Kartu dibuat di browser menggunakan `qrcode`, dan kamera dibaca melalui `qr-scanner`.
