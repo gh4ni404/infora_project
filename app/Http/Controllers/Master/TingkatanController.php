@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Master;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Master\StoreTingkatanRequest;
 use App\Http\Requests\Master\UpdateTingkatanRequest;
+use App\Models\PenugasanMengajar;
 use App\Models\Tingkatan;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -127,6 +129,11 @@ class TingkatanController extends Controller
     public function destroy(Request $request, Tingkatan $tingkatan): RedirectResponse
     {
         $this->authorizeSchool($request, $tingkatan->school_id);
+
+        if (PenugasanMengajar::query()->whereHas('kelas', fn (Builder $query): Builder => $query->where('tingkatan_id', $tingkatan->id))->exists()) {
+            return redirect()->route('master.data-tingkatan.index')
+                ->with('error', 'Tingkatan tidak dapat dihapus karena kelasnya masih digunakan dalam penugasan mengajar.');
+        }
 
         $schoolId = $tingkatan->school_id;
         $label = "{$tingkatan->kode} ({$tingkatan->nama})";
