@@ -3474,7 +3474,7 @@ input[data-transform="title-case"] {
     border-color: #F59E0B;
 }
 
-.btn-download {
+.btn-download:not(.btn-primary) {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
@@ -3490,7 +3490,7 @@ input[data-transform="title-case"] {
     transition: all 0.15s ease;
 }
 
-.btn-download:hover {
+.btn-download:not(.btn-primary):hover {
     background-color: #DBEAFE;
 }
 
