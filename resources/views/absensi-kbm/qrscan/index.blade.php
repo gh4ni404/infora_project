@@ -1,7 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-    <div id="qrAttendanceApp" data-store-url="{{ route('absensi-kbm.qrscan.store') }}" data-cakupan="{{ $cakupan }}" data-sesi-id="{{ $selectedSession?->id }}" data-can-create="{{ auth()->user()?->canAccessRoute('create') ? '1' : '0' }}" data-is-today="{{ $tanggal === today()->toDateString() ? '1' : '0' }}" data-total="{{ $totalMurid }}">
+    <div id="qrAttendanceApp" data-store-url="{{ route('absensi-kbm.qrscan.store') }}" data-cakupan="{{ $cakupan }}" data-sesi-id="{{ $selectedSession?->id }}" data-can-create="{{ auth()->user()?->canAccessRoute('create') ? '1' : '0' }}" data-is-today="{{ $tanggal === today()->toDateString() ? '1' : '0' }}" data-total="{{ $totalMurid }}"
+        data-qr-count="{{ $qrTerdaftar }}" data-class-count="{{ $kelasList->count() }}" data-subject-count="{{ $mapelList->count() }}"
+        data-sesi-status="{{ $selectedSession?->status }}"
+        data-sesi-start="{{ $selectedSession ? \Illuminate\Support\Carbon::parse($selectedSession->tanggal->toDateString().' '.$selectedSession->jam_mulai)->getTimestampMs() : '' }}"
+        data-sesi-end="{{ $selectedSession ? \Illuminate\Support\Carbon::parse($selectedSession->tanggal->toDateString().' '.$selectedSession->jam_selesai)->getTimestampMs() : '' }}"
+        data-reopen="{{ $errors->any() ? '1' : '0' }}" data-error="{{ session('error') }}">
         <x-page-header title="Scan QR Code">
             <x-slot:subtitle>Absensi harian dan per jam pelajaran dengan penyebutan nama murid &ndash; {{ $selectedSchool?->name }}</x-slot:subtitle>
             <x-slot:actions>
@@ -99,6 +104,15 @@
         <x-pagination-summary :paginator="$attendances" />
         <template id="qrAttendanceRowTemplate"><tr><td data-field="nama_lengkap"></td><td data-field="kelas_nama"></td>@if ($cakupan === 'harian')<td data-field="jam_masuk"></td><td data-field="jam_pulang"></td><td data-field="status"></td><td data-field="metode"></td>@else<td data-field="jam_hadir"></td>@endif</tr></template>
         @include('absensi-kbm.qrscan.create-session')
+        <x-modal id="modalQrGuidance" title="Lengkapi Syarat Absensi QR" subtitle="Ikuti arahan berikut, kemudian coba kembali." :with-form="false">
+            <div class="guideline-box">
+                <div class="guideline-header"><x-icon name="alert-circle" size="15" /><span>Petunjuk yang perlu dilakukan</span></div>
+                <ul id="qrGuidanceList" class="guideline-list" aria-live="polite"></ul>
+            </div>
+            <x-slot:footer>
+                <button type="button" class="btn-primary" id="closeQrGuidance">Mengerti</button>
+            </x-slot:footer>
+        </x-modal>
     </div>
 @endsection
 

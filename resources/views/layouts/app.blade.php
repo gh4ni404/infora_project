@@ -198,5 +198,7 @@
 
     <!-- Universal Progress Modal -->
     <x-progress-modal />
+
+    @stack('scripts')
 </body>
 </html>
