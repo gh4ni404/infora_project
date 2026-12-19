@@ -50,7 +50,7 @@
                         <button type="button" class="btn-secondary" id="qrCameraStop" disabled>Hentikan</button>
                     </div>
                     <x-form-select name="camera_id" id="qrCameraSelect" label="Kamera" placeholder="Kamera otomatis" />
-                    <p class="form-hint">Klik Mulai Kamera dan izinkan akses ketika browser meminta. Scanner USB dapat digunakan pada kolom di bawah.</p>
+                    <p class="form-hint">Kamera memerlukan izin browser dan akses melalui HTTPS atau localhost. Scanner USB dapat digunakan pada kolom di bawah.</p>
                 </div>
             </div>
             <div class="card-surface">

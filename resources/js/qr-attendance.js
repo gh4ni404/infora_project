@@ -155,6 +155,11 @@ document.addEventListener('DOMContentLoaded', () => {
         voice.unlock();
         startButton.disabled = true;
         try {
+            if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+                showGuidance(['Buka aplikasi melalui HTTPS atau localhost agar browser dapat mengakses kamera.', 'Gunakan scanner USB pada kolom Kode QR jika kamera belum tersedia.'], 'Kamera Belum Dapat Digunakan');
+                startButton.disabled = false;
+                return;
+            }
             scanner ??= new QrScanner(video, (result) => record(result.data), {
                 returnDetailedScanResult: true,
                 preferredCamera: 'environment',
@@ -176,10 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cameraStatus.textContent = 'Kamera Nonaktif';
             startButton.disabled = false;
             stopButton.disabled = true;
-            showGuidance(!navigator.mediaDevices?.getUserMedia
-                ? ['Browser tidak menyediakan akses kamera untuk halaman ini.', 'Periksa dukungan kamera dan izin situs di browser. Akses melalui HTTP mengikuti kebijakan kepercayaan alamat pada browser.', 'Gunakan scanner USB pada kolom Kode QR bila kamera belum tersedia.']
-                : ['Kamera tidak dapat dibuka. Izinkan akses Kamera pada pengaturan situs di browser.', 'Pastikan kamera terpasang dan tidak sedang dipakai aplikasi lain, lalu klik Mulai Kamera kembali.', 'Gunakan scanner USB pada kolom Kode QR bila kamera tetap tidak tersedia.'],
-                'Kamera Belum Dapat Digunakan');
+            showGuidance(['Kamera tidak dapat dibuka. Izinkan akses Kamera pada pengaturan situs di browser.', 'Pastikan kamera terpasang dan tidak sedang dipakai aplikasi lain, lalu klik Mulai Kamera kembali.', 'Gunakan scanner USB pada kolom Kode QR bila kamera tetap tidak tersedia.'], 'Kamera Belum Dapat Digunakan');
         }
     });
     stopButton.addEventListener('click', () => {
