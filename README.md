@@ -142,6 +142,7 @@ Dokumentasi detail mengenai arsitektur, rencana kerja, riwayat rilis, dan identi
 - 🎨 **[DESIGN.md](detail/DESIGN.md):** Spesifikasi arsitektur sistem, identitas visual, palet warna, dan skema database.
 - 🖼️ **[BRANDING.md](detail/docs/BRANDING.md):** Filosofi penamaan brand, aset logo lockup, dan app icon.
 - 🛠️ **[TROUBLESHOOTING.md](detail/docs/TROUBLESHOOTING.md):** Panduan mengatasi masalah umum saat setup Docker (halaman tanpa styling, file `hot`, dan lainnya).
+- 🔐 **[Panduan Pemasangan SSL VPS](detail/docs/PEMASANGAN_SSL_VPS.md):** Pemasangan sertifikat IP Let’s Encrypt tanpa domain, HTTPS Nginx/Docker, pembaruan otomatis, verifikasi, dan perawatan setelah pemasangan.
 - 🚀 **[RENCANA_PENGEMBANGAN_LANJUT.md](detail/RENCANA_PENGEMBANGAN_LANJUT.md):** Rencana pengembangan tingkat lanjut untuk dukungan multi-sekolah / multi-unit yayasan.
 
 ---

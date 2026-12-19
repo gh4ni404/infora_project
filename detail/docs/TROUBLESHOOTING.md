@@ -2,6 +2,8 @@
 
 Dokumen ini menghimpun masalah umum yang sering ditemui saat setup atau pengembangan INFORA di lingkungan Docker, beserta langkah penyelesaiannya.
 
+Untuk sertifikat IP, HTTPS pada VPS, pembaruan otomatis, dan pemecahan masalah SSL, baca **[Panduan Pemasangan SSL VPS](PEMASANGAN_SSL_VPS.md)**.
+
 ---
 
 ## ❌ Halaman Tampil Tanpa Styling (CSS/JS Tidak Dimuat)

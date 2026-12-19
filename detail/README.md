@@ -4,6 +4,8 @@
 
 Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian lengkap dari seluruh fitur unggulan platform **INFORA**. Untuk panduan katalog seluruh komponen UI Blade dan contoh penggunaannya, silakan baca **[Panduan Komponen Blade](../docs/COMPONENTS.md)**. Untuk ringkasan umum dan instalasi, kembali ke **[README Utama](../README.md)**.
 
+Untuk pemasangan HTTPS tanpa domain pada VPS, gunakan **[Panduan Pemasangan SSL VPS](docs/PEMASANGAN_SSL_VPS.md)**. Panduan mencakup sertifikat IP Let’s Encrypt, Nginx VPS dan Docker, pembaruan otomatis, serta pemeriksaan dan perawatan setelah pemasangan.
+
 ---
 
 ## 📚 Daftar Isi Fitur
@@ -518,7 +520,8 @@ Dokumen ini memuat spesifikasi teknis mendalam, arsitektur sistem, dan rincian l
 
 ### 34. Absensi QR Harian dan Per Jam Pelajaran
 - **Pendaftaran:** Pada `konfigurasi-sekolah.regis-qr.index`, pilih murid aktif yang sudah ada, lalu unduh kartu QR PNG. Pembuatan ulang menonaktifkan QR lama; pencabutan kode menjaga data murid dan riwayat absensi.
-- **Pemindaian:** `absensi-kbm.qrscan.index` menerima kamera dan scanner USB. Kamera memerlukan izin browser serta HTTPS atau localhost. Pilih mode harian masuk/pulang, atau buat sesi pelajaran dari kelas, mata pelajaran, tanggal, dan rentang jam yang ditentukan.
+- **Pemindaian:** `absensi-kbm.qrscan.index` menerima kamera dan scanner USB. Tombol Mulai Kamera memeriksa dukungan API kamera dan konteks aman dari browser sebelum meminta izin. HTTPS, localhost, serta alamat HTTP yang diperlakukan aman oleh browser dapat menggunakan kamera. Pilih mode harian masuk/pulang, atau buat sesi pelajaran dari kelas, mata pelajaran, tanggal, dan rentang jam yang ditentukan.
+- **Petunjuk:** Syarat yang belum terpenuhi dan kegagalan pemindaian/pencatatan ditampilkan dalam modal dengan daftar langkah perbaikan. Formulir sesi dibuka kembali dengan nilai lama dan daftar error ketika validasi gagal.
 - **Kehadiran Pelajaran:** QR hanya diterima untuk anggota kelas pada rentang waktu sesi. Satu murid hanya dicatat sekali per sesi; sesi berikutnya menerima QR yang sama. Kehadiran harian memakai tabel yang sama dengan absensi wajah.
 - **Hubungan ke Jadwal:** Halaman `pembelajaran.jadwal-ajar.index` dan scanner memakai sumber sesi/presensi yang sama. Guru membuka pertemuan hari ini tanpa mengisi ulang kelas/mapel/tanggal/jam; peserta, guru pelaksana, dan waktu disimpan untuk riwayat.
 - **Suara:** Nama murid disebutkan setelah server berhasil menyimpan kehadiran. Pengumuman diantrekan untuk setiap murid; scan berulang tidak mengulang suara. Tombol Tes Suara tersedia untuk memeriksa dukungan perangkat.

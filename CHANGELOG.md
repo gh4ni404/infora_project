@@ -8,6 +8,22 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 ## [Unreleased]
 
+### Added (Dokumentasi Pemasangan SSL VPS)
+
+- Tambah [panduan SSL/TLS VPS tanpa domain](detail/docs/PEMASANGAN_SSL_VPS.md) dari pemeriksaan awal hingga penerbitan sertifikat IP Let’s Encrypt, konfigurasi HTTPS Nginx/Docker, penyesuaian Laravel, dan pembaruan otomatis.
+- Panduan mencakup verifikasi setelah pemasangan, perawatan, cadangan, pemasangan berikutnya, pemecahan masalah, dan pengembalian sementara ke HTTP. README dan troubleshooting menautkan panduan tersebut.
+
+### Fixed (Tombol dan Petunjuk Absensi QR)
+
+- Pemindai memeriksa konteks aman dan dukungan API kamera dari browser sebelum meminta izin. Modal menampilkan arahan jika syarat belum terpenuhi; alamat HTTP yang diperlakukan aman oleh browser tetap dapat menggunakan kamera.
+- Tombol Unduh Kartu PNG mempertahankan teks putih pada latar biru; gaya `btn-download` tidak lagi menimpa gaya tombol utama.
+- Layout utama merender stack JavaScript halaman agar tombol Scan QR Code dan Pendaftaran Kode QR menjalankan handler-nya.
+- Scan QR menampilkan modal berisi syarat yang belum terpenuhi serta arahan untuk izin akun, pendaftaran QR, tanggal, sesi pelajaran, kamera, suara, dan kegagalan pencatatan. Validasi sesi membuka kembali formulir dengan daftar error dan nilai yang telah diisi.
+
+### Fixed (Notifikasi Penghapusan Tingkatan)
+
+- Penghapusan tingkatan yang kelasnya masih dirujuk oleh penugasan mengajar ditolak dengan pesan singkat melalui `<x-alert type="error">` pada halaman Data Tingkatan. Tingkatan, kelas, dan riwayat penugasan tetap tersimpan, termasuk penugasan nonaktif.
+
 ### Changed (Pemilih Jam 24 Jam)
 
 - Formulir tambah/ubah jadwal dan pertemuan pengganti memakai komponen `time-picker`: ikon jam, pratinjau waktu, serta daftar jam 00–23 dan menit 00–59 yang dapat digulir. Nilai langsung diperbarui ketika pilihan lengkap; panel menyediakan penanda pilihan, navigasi keyboard, dan penutupan tanpa menutup modal formulir.
