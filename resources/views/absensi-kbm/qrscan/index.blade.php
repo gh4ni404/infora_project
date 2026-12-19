@@ -43,6 +43,7 @@
                 <div class="card-body space-y-4">
                     <div class="face-stage">
                         <video id="qrCamera" class="face-stage-video hidden" playsinline muted></video>
+                        <div id="qrScanIndicator" class="face-stage-badge hidden" role="status" aria-live="polite">Mencari QR...</div>
                         <div id="qrCameraPlaceholder" class="face-stage-placeholder"><x-icon name="qr-code" size="48" /><span>Arahkan kartu QR ke kamera</span></div>
                     </div>
                     <div class="flex gap-2 flex-wrap">
@@ -50,7 +51,7 @@
                         <button type="button" class="btn-secondary" id="qrCameraStop" disabled>Hentikan</button>
                     </div>
                     <x-form-select name="camera_id" id="qrCameraSelect" label="Kamera" placeholder="Kamera otomatis" />
-                    <p class="form-hint">Kamera memerlukan izin browser dan akses melalui HTTPS atau localhost. Scanner USB dapat digunakan pada kolom di bawah.</p>
+                    <p class="form-hint">Posisikan seluruh QR di dalam bingkai pemindaian. Kamera memerlukan izin browser dan akses melalui HTTPS atau localhost. Scanner USB dapat digunakan pada kolom di bawah.</p>
                 </div>
             </div>
             <div class="card-surface">

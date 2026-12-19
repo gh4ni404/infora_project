@@ -1160,7 +1160,7 @@ Merender SVG icon native dari keluarga Lucide Icons secara instan tanpa ketergan
 
 ### Pendaftaran QR, Pemindaian, dan Suara
 - `resources/js/qr-registration.js` mengelola modal pendaftaran, pratinjau dan unduhan kartu QR PNG, serta konfirmasi pembuatan ulang dan pencabutan kode. Menggunakan `<x-modal>`, `<x-data-table>`, dan `<x-crud-button>` yang sudah tersedia.
-- `resources/js/qr-attendance.js` membaca kamera melalui `qr-scanner` dan input scanner USB, kemudian memperbarui rekap dari respons JSON. Nama murid hanya diumumkan ketika kehadiran baru berhasil dicatat.
+- `resources/js/qr-attendance.js` membaca kamera melalui `qr-scanner` dan input scanner USB, kemudian memperbarui rekap dari respons JSON. Opsi `highlightScanRegion` dan `highlightCodeOutline` menampilkan area pemindaian dan QR terdeteksi. Kelas bersama `.face-stage-badge` menampilkan status mencari QR, pencatatan berlangsung, konfirmasi server, dan petunjuk kegagalan. Nama murid hanya diumumkan ketika kehadiran baru berhasil dicatat.
 - `resources/js/voice-greeter.js` menyediakan suara berbahasa Indonesia yang dipakai kiosk wajah dan QR; mode QR mengantrekan setiap nama. Dukungan suara aktual bergantung pada browser dan suara yang tersedia di perangkat.
 - Ikon `qr-code` tersedia melalui `<x-icon>` dan katalog ikon global. Kartu memakai kelas global `.code-image` tanpa inline styles.
 

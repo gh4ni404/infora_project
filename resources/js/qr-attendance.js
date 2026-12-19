@@ -13,6 +13,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const startButton = document.getElementById('qrCameraStart');
     const stopButton = document.getElementById('qrCameraStop');
     const cameraSelect = document.getElementById('qrCameraSelect');
+    const scanIndicator = document.getElementById('qrScanIndicator');
+    const scanForm = document.getElementById('qrScanForm');
+    const submitButton = document.getElementById('qrManualSubmit');
     let scanner;
     let busy = false;
     let previousCode = '';
@@ -29,7 +32,14 @@ document.addEventListener('DOMContentLoaded', () => {
         else window.InforaModals.open('modalAttendanceSession');
     });
 
+    function setScanIndicator(message, state = '') {
+        scanIndicator.textContent = message;
+        scanIndicator.classList.remove('hidden', 'is-warning', 'is-success', 'is-danger');
+        if (state) scanIndicator.classList.add(state);
+    }
+
     function showGuidance(issues, title = 'Lengkapi Syarat Absensi QR') {
+        setScanIndicator('Periksa petunjuk', 'is-danger');
         status.textContent = issues[0];
         document.getElementById('modalQrGuidanceTitle').textContent = title;
         const list = document.getElementById('qrGuidanceList');
@@ -83,7 +93,10 @@ document.addEventListener('DOMContentLoaded', () => {
         previousCode = code;
         previousScanAt = Date.now();
         busy = true;
-        status.textContent = 'Mencatat kehadiran...';
+        submitButton.disabled = true;
+        scanForm.setAttribute('aria-busy', 'true');
+        setScanIndicator('QR terbaca · Mencatat absensi...', 'is-warning');
+        status.textContent = 'QR terbaca. Sedang mencatat kehadiran...';
         try {
             const response = await fetch(root.dataset.storeUrl, {
                 method: 'POST',
@@ -120,6 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             status.textContent = data.message;
+            setScanIndicator(data.already_recorded ? 'Sudah tercatat' : 'Absensi tercatat', 'is-success');
             document.getElementById('qrWelcomeName').textContent = data.attendance.nama_lengkap;
             document.getElementById('qrWelcomeClass').textContent = data.attendance.kelas_nama;
             document.getElementById('qrPresentCount').textContent = data.recorded_count;
@@ -139,12 +153,14 @@ document.addEventListener('DOMContentLoaded', () => {
             showGuidance(['Absensi belum dapat dikonfirmasi. Periksa koneksi internet, lalu coba kembali. Jika tetap gagal, muat ulang halaman atau hubungi administrator.'], 'Absensi Gagal Dicatat');
         } finally {
             busy = false;
+            submitButton.disabled = false;
+            scanForm.setAttribute('aria-busy', 'false');
             codeInput.value = '';
             if (fromUsb && !window.InforaModals.isOpen('modalQrGuidance')) codeInput.focus();
         }
     }
 
-    document.getElementById('qrScanForm').addEventListener('submit', (event) => {
+    scanForm.addEventListener('submit', (event) => {
         event.preventDefault();
         voice.unlock();
         record(codeInput.value.trim(), true);
@@ -160,15 +176,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 startButton.disabled = false;
                 return;
             }
+            video.classList.remove('hidden');
             scanner ??= new QrScanner(video, (result) => record(result.data), {
                 returnDetailedScanResult: true,
                 preferredCamera: 'environment',
                 maxScansPerSecond: 5,
+                highlightScanRegion: true,
+                highlightCodeOutline: true,
             });
             await scanner.start();
-            video.classList.remove('hidden');
             document.getElementById('qrCameraPlaceholder').classList.add('hidden');
             cameraStatus.textContent = 'Kamera Aktif';
+            setScanIndicator('Mencari QR...');
             stopButton.disabled = false;
             status.textContent = 'Arahkan kartu QR ke kamera.';
             const cameras = await QrScanner.listCameras(true);
@@ -186,6 +205,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     stopButton.addEventListener('click', () => {
         scanner.stop();
+        scanIndicator.classList.add('hidden');
         video.classList.add('hidden');
         document.getElementById('qrCameraPlaceholder').classList.remove('hidden');
         cameraStatus.textContent = 'Kamera Nonaktif';

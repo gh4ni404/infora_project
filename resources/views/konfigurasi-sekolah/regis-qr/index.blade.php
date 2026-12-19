@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
-    <div id="qrRegistrationApp" data-reopen="{{ $errors->any() ? '1' : '0' }}">
+    <div id="qrRegistrationApp" data-reopen="{{ $errors->any() ? '1' : '0' }}" data-student-count="{{ $totalMurid }}">
         <x-page-header title="Pendaftaran Kode QR">
             <x-slot:subtitle>Kelola QR peserta didik untuk absensi harian dan per pelajaran &ndash; {{ $selectedSchool?->name }}</x-slot:subtitle>
             <x-slot:actions>
-                <x-crud-button action="create" id="openQrRegistration" icon="qr-code" text="Daftarkan Murid" />
+                <x-crud-button action="create" id="openQrRegistration" icon="qr-code" text="Daftarkan Murid" :tag="$totalMurid > 0 && $muridOptions->isEmpty() ? 'link' : 'button'" :href="route('master.data-murid.index')" :title="$totalMurid > 0 && $muridOptions->isEmpty() ? 'Tambahkan murid melalui halaman Data Murid' : 'Daftarkan QR untuk murid yang belum terdaftar'" />
             </x-slot:actions>
         </x-page-header>
         <x-alert type="success" />
@@ -52,6 +52,22 @@
         </x-data-table>
         <x-pagination-summary :paginator="$murids" />
         @include('konfigurasi-sekolah.regis-qr.create')
+        @if ($totalMurid === 0)
+            <x-modal id="modalQrRegistrationGuidance" title="Belum Ada Murid Aktif" subtitle="Ikuti arahan berikut untuk melanjutkan pendaftaran QR." :with-form="false">
+                <div class="guideline-box">
+                    <div class="guideline-header"><x-icon name="info-circle" size="15" /><span>Petunjuk yang perlu dilakukan</span></div>
+                    <ul class="guideline-list">
+                        <li class="guideline-item"><span class="guideline-bullet"></span><div>Belum ada murid aktif yang dapat didaftarkan QR pada sekolah ini.</div></li>
+                        <li class="guideline-item"><span class="guideline-bullet"></span><div>Tambahkan data murid atau aktifkan murid yang sudah ada melalui halaman Data Murid.</div></li>
+                        <li class="guideline-item"><span class="guideline-bullet"></span><div>Setelah data murid tersedia, kembali ke Pendaftaran Kode QR dan klik Daftarkan Murid.</div></li>
+                    </ul>
+                </div>
+                <x-slot:footer>
+                    <button type="button" class="btn-secondary" id="closeQrRegistrationGuidance">Tutup</button>
+                    <a href="{{ route('master.data-murid.index') }}" class="btn-primary"><x-icon name="users" size="16" /><span>Buka Data Murid</span></a>
+                </x-slot:footer>
+            </x-modal>
+        @endif
         <x-modal id="modalQrCard" title="Kartu QR Murid" :with-form="false">
             <p id="qrCardStatus" role="status">Memuat kartu QR...</p>
             <img id="qrCardPreview" class="code-image hidden" alt="Kartu QR murid" />

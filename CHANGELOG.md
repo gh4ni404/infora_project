@@ -27,6 +27,9 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 ### Fixed (Tombol dan Petunjuk Absensi QR)
 
+- Kamera menampilkan bingkai pemindaian, garis pada QR terdeteksi, serta indikator mencari QR, mencatat absensi, berhasil/sudah tercatat, dan petunjuk kegagalan. Tombol pencatatan dinonaktifkan selama permintaan berjalan; indikator berhasil hanya tampil setelah konfirmasi server.
+- Pratinjau video ditampilkan sebelum membuat dan memulai `QrScanner`, sehingga pustaka tidak menjadikannya transparan atau berukuran nol ketika kamera aktif. Memulai kembali kamera setelah dihentikan mengikuti urutan yang sama.
+- Tombol Daftarkan Murid membuka modal arahan beserta tautan ke Data Murid ketika belum ada murid aktif. Jika semua murid sudah memiliki QR, tombol tetap aktif dan langsung menuju Data Murid untuk menambahkan murid baru. Hasil filter tabel yang kosong tidak menghalangi pendaftaran murid yang masih tersedia.
 - Pemindai memeriksa konteks aman dan dukungan API kamera dari browser sebelum meminta izin. Modal menampilkan arahan jika syarat belum terpenuhi; alamat HTTP yang diperlakukan aman oleh browser tetap dapat menggunakan kamera.
 - Tombol Unduh Kartu PNG mempertahankan teks putih pada latar biru; gaya `btn-download` tidak lagi menimpa gaya tombol utama.
 - Layout utama merender stack JavaScript halaman agar tombol Scan QR Code dan Pendaftaran Kode QR menjalankan handler-nya.

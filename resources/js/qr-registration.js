@@ -5,22 +5,29 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!root) return;
 
     const modals = window.InforaModals;
+    const studentSelect = document.getElementById('qrRegistrationStudent');
     let cardRequest;
     for (const [id, cancelBtnId] of [
         ['modalRegisterQr', 'cancelRegisterQr'], ['modalQrCard', 'closeQrCard'],
         ['modalQrRegenerate', 'cancelQrRegenerate'], ['modalQrRevoke', 'cancelQrRevoke'],
+        ['modalQrRegistrationGuidance', 'closeQrRegistrationGuidance'],
     ]) {
         modals.setup(id, { cancelBtnId });
     }
-    document.getElementById('openQrRegistration')?.addEventListener('click', () => modals.open('modalRegisterQr'));
-    if (root.dataset.reopen === '1') modals.open('modalRegisterQr');
+    function openRegistration() {
+        if (studentSelect.options.length === 1 && Number(root.dataset.studentCount) > 0) return;
+        modals.open(studentSelect.options.length > 1 ? 'modalRegisterQr' : 'modalQrRegistrationGuidance');
+    }
+
+    document.getElementById('openQrRegistration')?.addEventListener('click', openRegistration);
+    if (root.dataset.reopen === '1') openRegistration();
 
     root.addEventListener('click', async (event) => {
         const button = event.target.closest('[data-qr-show], [data-qr-register], [data-qr-regenerate], [data-qr-revoke]');
         if (!button) return;
         if (button.dataset.qrRegister) {
-            document.getElementById('qrRegistrationStudent').value = button.dataset.qrRegister;
-            modals.open('modalRegisterQr');
+            studentSelect.value = button.dataset.qrRegister;
+            openRegistration();
             return;
         }
         if (button.dataset.qrRegenerate || button.dataset.qrRevoke) {
