@@ -14,6 +14,7 @@
 - [x] Arsitektur Modal Dialog CRUD Modular (Create dan Edit as Components in Index via `InforaModals`)
 - [x] Tata Kelola Menu Akses dan Dynamic Role Templates (User-Centric Granular Permissions via `PermissionMatrix`)
 - [x] Sistem Cadangan dan Pemulihan Sistem Lengkap (Full System Snapshot dan Server Migration Ready)
+- [x] Hapus Permanen Data Sekolah beserta seluruh data dan berkas terkait melalui menu khusus Super Admin (`system.delete-schools.index`)
 - [x] Profil Data Sekolah Tunggal (SMA, SMK, dan MA)
 - [x] Master Data Wilayah Administratif Pemerintahan Berbasis Kode Kemendagri (Provinsi, Kabupaten, Kecamatan, Kelurahan dan Desa)
 - [x] Arsitektur Tata Letak 3-Tier (Docked Footer dan Scroll Internal) dan Komponen Paginasi Responsif Global

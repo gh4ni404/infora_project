@@ -20,6 +20,7 @@ use App\Http\Controllers\Rombel\KelasController;
 use App\Http\Controllers\Rombel\MappingRombelController;
 use App\Http\Controllers\Rombel\PenugasanMengajarController;
 use App\Http\Controllers\System\BackupRestoreController;
+use App\Http\Controllers\System\DeleteSchoolController;
 use App\Http\Controllers\System\MenuAccessController;
 use App\Http\Controllers\System\MenuController;
 use App\Http\Controllers\System\ModuleController;
@@ -54,6 +55,8 @@ Route::middleware(['auth', 'super_admin'])->group(function () {
 
     // Pengaturan Sistem (System Governance)
     Route::prefix('system')->name('system.')->group(function () {
+        Route::get('delete-schools', [DeleteSchoolController::class, 'index'])->name('delete-schools.index');
+        Route::delete('delete-schools/{school}', [DeleteSchoolController::class, 'destroy'])->name('delete-schools.destroy');
         Route::get('/under-development', [UnderDevelopmentController::class, 'show'])->name('under-development');
         Route::get('/under-development/status', [UnderDevelopmentController::class, 'status'])->name('under-development.status');
         Route::patch('/under-development/checklist', [UnderDevelopmentController::class, 'updateChecklist'])->name('under-development.checklist');

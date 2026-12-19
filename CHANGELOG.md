@@ -8,6 +8,12 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 ## [Unreleased]
 
+### Added (Hapus Permanen Data Sekolah)
+
+- Menu **Hapus Data Sekolah** (`system.delete-schools.index`) menyediakan penghapusan permanen profil sekolah beserta akun, data akademik, jadwal, absensi, sesi login, token pemulihan kata sandi, dan berkas unggahan terkait. Data nonaktif dan murid yang dihapus sementara ikut dibersihkan.
+- Akses dibatasi untuk Super Admin dengan konfirmasi `HAPUS`. Relasi yang membatasi penghapusan dibersihkan berurutan dalam transaksi database; pembersihan berkas dilakukan setelah seluruh penghapusan SQL berhasil dan sebelum commit. Kegagalan database atau pembersihan berkas membatalkan perubahan database. Rute penghapusan profil sekolah yang sudah ada memakai mekanisme yang sama.
+- Data sistem umum dan data sekolah lain tetap tersedia. Akun yang sedang digunakan ikut keluar jika terikat pada sekolah yang dihapus.
+
 ### Added (Dokumentasi Pemasangan SSL VPS)
 
 - Tambah [panduan SSL/TLS VPS tanpa domain](detail/docs/PEMASANGAN_SSL_VPS.md) dari pemeriksaan awal hingga penerbitan sertifikat IP Let’s Encrypt, konfigurasi HTTPS Nginx/Docker, penyesuaian Laravel, dan pembaruan otomatis.

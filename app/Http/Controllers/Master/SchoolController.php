@@ -4,14 +4,14 @@ namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Master\UpdateSchoolRequest;
-use App\Models\PenugasanMengajar;
 use App\Models\Provinsi;
 use App\Models\School;
+use App\Services\SchoolDeletionService;
 use App\Support\AdminAccountManager;
 use App\Support\ImageUploader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class SchoolController extends Controller
@@ -94,25 +94,26 @@ class SchoolController extends Controller
     /**
      * Hapus data sekolah (khusus Super Administrator).
      */
-    public function destroy(Request $request, School $dataSekolah): RedirectResponse
+    public function destroy(Request $request, School $dataSekolah, SchoolDeletionService $deletion): RedirectResponse
     {
         if (! $request->user()?->isSuperAdmin()) {
             abort(403, 'Hanya Super Administrator yang dapat menghapus data sekolah.');
         }
 
-        $schoolName = $dataSekolah->name;
+        $this->authorizeSchool($request, $dataSekolah);
 
-        if ($dataSekolah->logo_path) {
-            ImageUploader::delete($dataSekolah->logo_path);
+        $schoolName = $dataSekolah->name;
+        $deletesCurrentUser = (int) $request->user()->school_id === $dataSekolah->id;
+        $deletion->delete($dataSekolah);
+
+        if ($deletesCurrentUser) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
         }
 
-        DB::transaction(function () use ($dataSekolah): void {
-            PenugasanMengajar::query()->where('school_id', $dataSekolah->id)->delete();
-            $dataSekolah->delete();
-        });
-
         return redirect()
-            ->route('master.data-sekolah.index')
+            ->route($deletesCurrentUser ? 'login' : 'master.data-sekolah.index')
             ->with('success', "Data sekolah {$schoolName} berhasil dihapus.");
     }
 }
