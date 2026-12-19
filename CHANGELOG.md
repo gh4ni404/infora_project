@@ -8,6 +8,12 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 ## [Unreleased]
 
+### Fixed (Inisialisasi Akun Admin Sekolah)
+
+- `infora:init-school` memakai kembali akun admin dengan username NPSN yang tidak lagi terhubung ke sekolah. Kata sandi dan izin yang sudah ada dipertahankan; akun dengan peran lain atau milik sekolah lain tidak diambil alih.
+- Pembuatan profil dan akun admin berjalan dalam transaksi sehingga kegagalan sinkronisasi tidak meninggalkan profil sekolah baru. Benturan username dilaporkan sebagai pesan singkat pada CLI; perubahan profil melalui web juga dibatalkan jika sinkronisasi admin gagal.
+- Profil yang sudah tersimpan sebelum kegagalan dapat dipulihkan dengan `./dev artisan infora:init-school --force`. Pesan kata sandi awal hanya ditampilkan untuk akun yang benar-benar baru.
+
 ### Added (Hapus Permanen Data Sekolah)
 
 - Menu **Hapus Data Sekolah** (`system.delete-schools.index`) menyediakan penghapusan permanen profil sekolah beserta akun, data akademik, jadwal, absensi, sesi login, token pemulihan kata sandi, dan berkas unggahan terkait. Data nonaktif dan murid yang dihapus sementara ikut dibersihkan.

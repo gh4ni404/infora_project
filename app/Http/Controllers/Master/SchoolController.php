@@ -12,6 +12,7 @@ use App\Support\ImageUploader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class SchoolController extends Controller
@@ -67,10 +68,10 @@ class SchoolController extends Controller
         }
         unset($data['logo'], $data['remove_logo']);
 
-        $dataSekolah->update($data);
-
-        // Selaraskan data akun administrator sekolah jika status atau NPSN berubah
-        AdminAccountManager::createOrSyncAdmin($dataSekolah);
+        DB::transaction(function () use ($dataSekolah, $data): void {
+            $dataSekolah->update($data);
+            AdminAccountManager::createOrSyncAdmin($dataSekolah);
+        });
 
         return redirect()
             ->route('master.data-sekolah.index')

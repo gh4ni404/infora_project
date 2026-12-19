@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Models\School;
 use App\Support\AdminAccountManager;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class InitSchoolCommand extends Command
 {
@@ -43,7 +45,13 @@ class InitSchoolCommand extends Command
                 return self::FAILURE;
             }
 
-            $admin = AdminAccountManager::createOrSyncAdmin($existingSchool);
+            try {
+                $admin = AdminAccountManager::createOrSyncAdmin($existingSchool);
+            } catch (ValidationException $exception) {
+                $this->error($exception->getMessage());
+
+                return self::FAILURE;
+            }
             $this->info("Akun administrator sekolah {$existingSchool->name} berhasil disinkronkan (Username: {$admin->username}).");
 
             return self::SUCCESS;
@@ -97,19 +105,32 @@ class InitSchoolCommand extends Command
             return self::FAILURE;
         }
 
-        $school = School::create([
-            'name' => $name,
-            'npsn' => $npsn,
-            'school_type' => $schoolType,
-            'status' => $status,
-            'accreditation' => $accreditation !== '' ? $accreditation : null,
-            'is_active' => true,
-        ]);
+        try {
+            [$school, $admin] = DB::transaction(function () use ($name, $npsn, $schoolType, $status, $accreditation): array {
+                $school = School::create([
+                    'name' => $name,
+                    'npsn' => $npsn,
+                    'school_type' => $schoolType,
+                    'status' => $status,
+                    'accreditation' => $accreditation !== '' ? $accreditation : null,
+                    'is_active' => true,
+                ]);
 
-        $admin = AdminAccountManager::createOrSyncAdmin($school);
+                return [$school, AdminAccountManager::createOrSyncAdmin($school)];
+            });
+        } catch (ValidationException $exception) {
+            $this->error($exception->getMessage());
+
+            return self::FAILURE;
+        }
 
         $this->info("Profil sekolah berhasil dibuat: {$school->name} (NPSN: {$school->npsn}).");
-        $this->info("Akun administrator sekolah aktif -> Username: {$admin->username} | Password awal: {$school->npsn}");
+        if ($admin->wasRecentlyCreated) {
+            $this->info("Akun administrator sekolah aktif -> Username: {$admin->username} | Password awal: {$school->npsn}");
+        } else {
+            $this->info("Akun administrator sekolah aktif -> Username: {$admin->username}");
+            $this->line('Kata sandi akun sebelumnya tetap digunakan.');
+        }
 
         return self::SUCCESS;
     }
