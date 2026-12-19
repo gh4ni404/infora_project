@@ -56,8 +56,18 @@ Perintah ini akan otomatis:
 ### 3. Akses Aplikasi & Verifikasi
 - **Aplikasi Web INFORA:** [http://localhost:8000](http://localhost:8000)
 - **Vite Dev Server (HMR):** [http://localhost:5173](http://localhost:5173)
-- **Jalankan Test Suite:** `./dev test`
+- **Jalankan Tes PHP/Pest:** `./dev test`
+- **Jalankan Tes JavaScript:** `./dev test-js` (PowerShell: `.\dev.ps1 test-js`)
 - **Format Kode PHP (Pint):** `./dev pint`
+
+Tes JavaScript berjalan memakai runner bawaan Node di container `node`. Tanpa argumen, helper memilih seluruh `tests/**/*.test.js`. Untuk pengujian terarah:
+
+```bash
+./dev test-js tests/Unit/QrAttendance.test.js
+./dev test-js --test-name-pattern='camera' tests/Unit/QrAttendance.test.js
+```
+
+Opsi Node ditempatkan sebelum path berkas. Hasil gagal diteruskan melalui exit code helper agar dapat dipakai dalam pemeriksaan otomatis.
 
 ---
 

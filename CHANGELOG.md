@@ -8,6 +8,11 @@ Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/
 
 ## [Unreleased]
 
+### Added (Helper Pengujian JavaScript)
+
+- Tambah `./dev test-js` dan `.\dev.ps1 test-js` untuk menjalankan seluruh `tests/**/*.test.js` atau memilih berkas dan opsi runner Node. Pengujian berjalan dalam container `node`, dengan exit code gagal diteruskan ke pemanggil.
+- Bantuan CLI, README, dan panduan pengujian memakai helper resmi untuk tes PHP/Pest dan JavaScript.
+
 ### Fixed (Inisialisasi Akun Admin Sekolah)
 
 - `infora:init-school` memakai kembali akun admin dengan username NPSN yang tidak lagi terhubung ke sekolah. Kata sandi dan izin yang sudah ada dipertahankan; akun dengan peran lain atau milik sekolah lain tidak diambil alih.

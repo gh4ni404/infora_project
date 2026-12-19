@@ -109,6 +109,14 @@ case "$1" in
         run_in_app php artisan test "$@"
         ;;
 
+    test-js)
+        shift
+        if [ "$#" -eq 0 ]; then
+            set -- 'tests/**/*.test.js'
+        fi
+        run_in_node node --test "$@"
+        ;;
+
     pint)
         shift
         run_in_app vendor/bin/pint "$@"
@@ -166,6 +174,7 @@ case "$1" in
         echo "  fresh           Reset database dan run seeders (migrate:fresh --seed)"
         echo "  clear           Clear all Laravel caches (optimize:clear)"
         echo "  test <args>     Run Pest/PHPUnit tests (e.g. ./dev test)"
+        echo "  test-js [args]  Run JavaScript tests (all .test.js files or selected files)"
         echo "  pint <args>     Run Laravel Pint formatter"
         echo ""
         echo "Terminal dan DB:"

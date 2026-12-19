@@ -23,7 +23,8 @@ Dokumen ini adalah sumber aturan utama untuk tooling. Contoh dalam `AGENTS.md`, 
 | **Artisan** | `./dev artisan <args>` / `./dev art` | `.\dev.ps1 artisan <args>` | `app` (as `www-data`) |
 | **Composer** | `./dev composer <args>` / `./dev comp` | `.\dev.ps1 composer <args>` | `app` (as `www-data`) |
 | **NPM** | `./dev npm <args>` | `.\dev.ps1 npm <args>` | `node` |
-| **Testing** | `./dev test <args>` | `.\dev.ps1 test <args>` | `app` (menjalankan `php artisan test`) |
+| **Tes PHP/Pest** | `./dev test <args>` | `.\dev.ps1 test <args>` | `app` (menjalankan `php artisan test`) |
+| **Tes JavaScript** | `./dev test-js [args]` | `.\dev.ps1 test-js [args]` | `node` (runner bawaan `node --test`) |
 | **Formatter**| `./dev pint <args>` | `.\dev.ps1 pint <args>` | `app` (menjalankan `vendor/bin/pint`) |
 | **Build Asset**| `./dev build` | `.\dev.ps1 build` | `node` (menjalankan `npm run build`) |
 | **Reset DB** | `./dev fresh` | `.\dev.ps1 fresh` | `app` (`migrate:fresh --seed`) |
@@ -44,6 +45,7 @@ Dokumen ini adalah sumber aturan utama untuk tooling. Contoh dalam `AGENTS.md`, 
 - Periksa versi dengan `./dev composer show --direct`.
 - Buat file Laravel dengan `./dev artisan make:<jenis> ... --no-interaction`.
 - Jalankan test terkait dengan `./dev test --compact <path>`.
+- Jalankan tes perilaku JavaScript dengan `./dev test-js <path>`. Tanpa argumen, helper menjalankan seluruh `tests/**/*.test.js`; opsi Node seperti `--test-name-pattern` ditempatkan sebelum path berkas. Helper meneruskan exit code gagal dari runner.
 - Setelah mengubah PHP, jalankan `./dev pint --dirty --format agent`.
 - Untuk perubahan dokumentasi atau tampilan saja, tidak perlu menambah test atau menjalankan seluruh suite.
 - `./dev fresh` hanya untuk database pengujian terisolasi atau ketika pengguna secara eksplisit meminta reset database kerja.

@@ -104,6 +104,15 @@ switch ($Command) {
         Run-InApp @("php", "artisan", "test") + $ArgsList
     }
 
+    "test-js" {
+        $testArguments = $ArgsList
+        if ($testArguments.Count -eq 0) {
+            $testArguments = @("tests/**/*.test.js")
+        }
+        Run-InNode (@("node", "--test") + $testArguments)
+        exit $LASTEXITCODE
+    }
+
     "pint" {
         Run-InApp @("vendor/bin/pint") + $ArgsList
     }
@@ -142,6 +151,7 @@ switch ($Command) {
         Write-Host "  fresh           Reset database dan run seeders (migrate:fresh --seed)"
         Write-Host "  clear           Clear all Laravel caches (optimize:clear)"
         Write-Host "  test <args>     Run Pest/PHPUnit tests (e.g. .\dev.ps1 test)"
+        Write-Host "  test-js [args]  Run JavaScript tests (all .test.js files or selected files)"
         Write-Host "  pint <args>     Run Laravel Pint formatter"
         Write-Host ""
         Write-Host "Terminal dan DB:"
